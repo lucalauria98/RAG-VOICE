@@ -1,2 +1,14 @@
 ollama
 chromadb
+fastapi
+uvicorn
+numpy
+# Pipeline als Graph (Folgefrage → Suche → Ranking → Entscheidung → Antwort)
+langgraph
+# Venice, OpenAI, OpenRouter, Mistral, Groq, LM Studio … (OpenAI-kompatible APIs)
+openai
+# Dokumente: PDF lesen und in Abschnitte zerlegen
+pypdf
+langchain-text-splitters
+# Lokaler Cross-Encoder zum Reranking (ONNX, kein PyTorch nötig)
+fastembed

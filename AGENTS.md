@@ -1,0 +1,37 @@
+# Projekt
+Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antwortet aus der Wissensbasis des Chefs (`docs/boss.md`) und aus eingebundenen Dokumenten/Ordnern, mit Quellenangabe. Unbeantwortetes wird ohne Namen notiert und vom Chef nachgepflegt. Standard ist komplett lokal (Ollama), externe Anbieter (Venice u. a.) sind optional.
+
+# Struktur
+- `server.py` – FastAPI, alle `/api/*`-Endpunkte, NDJSON-Streaming, Vektorkarte (t-SNE)
+- `graph.py` – LangGraph-Pipeline: eingang → kontext → suchen → ranken → bewerten → antworten/umformulieren/rueckfrage/notieren; `Session` pro Chat
+- `suche.py` – ChromaDB, BM25, Reciprocal Rank Fusion, Reranking (Cross-Encoder/LLM), Zonen
+- `ingest.py` – Einlesen (FAQ + Dokumente, inkrementell), Quellenverwaltung, Uploads
+- `dokumente.py` – Loader (PDF, DOCX, HTML, CSV, MD, TXT) und Chunking
+- `anbieter.py` – LLM/Embedder für Ollama und OpenAI-kompatible APIs
+- `einstellungen.py` – Defaults, Anbieterliste, Laden/Speichern von `data/einstellungen.json`
+- `boss_core.py` – Prompts, Folgefrage, Umformulieren, Antwort-Stream, offene Fragen
+- `antworten.py`, `chat.py` – Terminal-Werkzeuge
+- `ui/` – Oberfläche ohne Framework (`index.html`, `style.css`, `app.js`)
+- `docs/boss.md` – Wissensbasis, `docs/boss_varianten.json` – Varianten-Cache
+- `data/` – Laufzeitdaten, nicht im Git (Chroma, Index, Einstellungen mit API-Keys, Uploads, Reranker-Modelle)
+
+# Konventionen
+- Sprache/Frameworks: Python 3.14 (.venv), FastAPI, LangGraph, ChromaDB; UI in Vanilla-JS, keine externen Ressourcen (CDN, Fonts)
+- Starten nur über die `.venv`: `source .venv/bin/activate && python server.py` bzw. `.venv/bin/python …`. Systemweit gibt es kein `python`/`pip`, und Homebrew-`pip3` blockiert Installationen (PEP 668).
+- Stil: Bezeichner und Texte auf Deutsch; Relevanz immer 0–1, höher = besser
+- NICHT tun: API-Keys im Klartext an die UI geben; externe Anbieter ohne „extern“-Kennzeichnung anzeigen; FAQ-Einträge des Nutzers in `docs/boss.md` ungefragt ändern
+
+# Entscheidungslog
+- 2026-12-04: LangGraph statt eigener Session-Logik – Ablauf sichtbar, Checkpointer für Verlauf
+- 2026-12-04: Hybride Suche (Vektor + BM25 + RRF) als Standard – findet Namen/Nummern/Komposita
+- 2026-12-04: Cross-Encoder `BAAI/bge-reranker-v2-m3-int8` über fastembed, Kalibrierung sigmoid((logit+5)/2) – lokal, ohne PyTorch
+- 2026-12-04: Reranker bewertet nach dem Umformulieren alle Fassungen, die beste zählt – sonst bringen Umformulierungen mit Reranker nichts
+- 2026-12-04: Info-Ansicht standardmäßig aus, in Einstellungen schaltbar – Wunsch des Nutzers
+
+# Arbeitsregeln für Agenten (jedes Tool)
+1. Zu Sessionbeginn AGENTS.md und STATUS.md lesen, danach in einem Satz bestätigen, wo du einsetzt.
+2. Diese Datei strikt befolgen. Widerspricht ein Auftrag ihr, nachfragen statt raten.
+3. Nach jedem abgeschlossenen Teilschritt STATUS.md aktualisieren. Überschreiben, nicht anhängen.
+4. Dauerhafte Erkenntnisse kommen hierher, Temporäres in STATUS.md.
+5. Wenn der Nutzer „handoff“ schreibt: vollständige Übergabe in STATUS.md schreiben (siehe dort), bei einem Git-Repo committen und dann „Handoff gespeichert“ antworten.
+6. Auf Deutsch kommunizieren.

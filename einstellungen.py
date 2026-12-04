@@ -1,0 +1,134 @@
+"""Einstellungen: Anbieter, Modelle, Suche & Ranking, Ansicht.
+
+Gespeichert in data/einstellungen.json (nicht im Git, nur für den eigenen Benutzer lesbar), weil dort auch
+API-Keys stehen. Fehlt ein Wert, gilt der Standard aus DEFAULTS. API-Keys dürfen auch als Umgebungsvariable
+gesetzt sein (z. B. VENICE_API_KEY).
+"""
+
+import copy
+import json
+import os
+from urllib.parse import urlparse
+
+from config import SETTINGS_PATH
+
+# Alle außer Ollama sprechen das OpenAI-Format (/chat/completions, /embeddings, /models).
+ANBIETER = {
+    "ollama": {"name": "Ollama", "url": "http://localhost:11434", "art": "ollama"},
+    "lmstudio": {"name": "LM Studio", "url": "http://localhost:1234/v1", "art": "openai"},
+    "venice": {"name": "Venice", "url": "https://api.venice.ai/api/v1", "art": "openai", "env": "VENICE_API_KEY"},
+    "openai": {"name": "OpenAI", "url": "https://api.openai.com/v1", "art": "openai", "env": "OPENAI_API_KEY"},
+    "openrouter": {"name": "OpenRouter", "url": "https://openrouter.ai/api/v1", "art": "openai", "env": "OPENROUTER_API_KEY"},
+    "mistral": {"name": "Mistral", "url": "https://api.mistral.ai/v1", "art": "openai", "env": "MISTRAL_API_KEY"},
+    "groq": {"name": "Groq", "url": "https://api.groq.com/openai/v1", "art": "openai", "env": "GROQ_API_KEY"},
+    "eigene": {"name": "Eigener Server (OpenAI-kompatibel)", "url": "", "art": "openai", "env": "CUSTOM_API_KEY"},
+}
+
+RERANKER = {
+    "aus": "Aus (nur Vektor- bzw. Hybridsuche)",
+    "lokal": "Cross-Encoder, lokal",
+    "llm": "Bewertung durch das Sprachmodell",
+}
+RERANKER_MODELLE = {
+    "BAAI/bge-reranker-v2-m3-int8": "bge-reranker-v2-m3 (mehrsprachig, 0,6 GB)",
+    "jinaai/jina-reranker-v2-base-multilingual": "jina-reranker-v2 (mehrsprachig, 1,1 GB)",
+    "BAAI/bge-reranker-v2-m3": "bge-reranker-v2-m3 voll (mehrsprachig, 2,3 GB)",
+    "Xenova/ms-marco-MiniLM-L-6-v2": "ms-marco-MiniLM (nur Englisch, 0,1 GB)",
+}
+
+DEFAULTS = {
+    "ansicht": {"info": False},  # rechte Spalte "Was im Hintergrund passiert"
+    "llm": {"anbieter": "ollama", "modell": "gemma3:12b", "url": "", "temperatur": 0.2},
+    "embedding": {"anbieter": "ollama", "modell": "bge-m3", "url": ""},
+    "schluessel": {},  # API-Keys je Anbieter
+    "suche": {
+        "hybrid": True,  # Vektorsuche + Stichwortsuche (BM25), zusammengeführt per Reciprocal Rank Fusion
+        "reranker": "aus",
+        "reranker_modell": "BAAI/bge-reranker-v2-m3-int8",
+        "top_k": 4,  # so viele Treffer gehen als Kontext ans Sprachmodell
+        "kandidaten": 12,  # so viele Treffer werden gerankt
+        "umformulieren": True,  # bei unsicherem Treffer 3 Umformulierungen und nochmal suchen
+        "varianten": 5,  # Frage-Varianten pro Eintrag der Wissensbasis
+        # Relevanz 0–1 (höher = passender). Ab "antwort" wird geantwortet, ab "rueckfrage" nachgefragt.
+        # "aehnlichkeit" gilt ohne Reranker: 1 − Kosinus-Abstand; 0,58/0,45 entspricht den alten 0,42/0,55.
+        "schwellen": {
+            "aehnlichkeit": {"antwort": 0.58, "rueckfrage": 0.45},
+            "lokal": {"antwort": 0.6, "rueckfrage": 0.3},
+            "llm": {"antwort": 0.6, "rueckfrage": 0.3},
+        },
+    },
+    "dokumente": {"chunk_groesse": 1000, "ueberlappung": 150},
+    "persona": (
+        'Du bist "Frag den Boss" und antwortest im Namen des Chefs auf Fragen von Mitarbeitern. '
+        "Antworte kurz, auf Deutsch, in der Du-Form."
+    ),
+}
+
+
+def _merge(base: dict, patch: dict) -> dict:
+    out = copy.deepcopy(base)
+    for key, value in patch.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = _merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
+def load() -> dict:
+    stored = json.loads(SETTINGS_PATH.read_text(encoding="utf-8")) if SETTINGS_PATH.exists() else {}
+    return _merge(DEFAULTS, stored)
+
+
+def save(patch: dict) -> dict:
+    """Änderungen übernehmen. Ein API-Key "" löscht ihn, ein fehlender bleibt, wie er ist."""
+    stored = json.loads(SETTINGS_PATH.read_text(encoding="utf-8")) if SETTINGS_PATH.exists() else {}
+    keys = patch.pop("schluessel", None) or {}
+    stored = _merge(stored, patch)
+    for provider, key in keys.items():
+        if key is None:
+            continue
+        stored.setdefault("schluessel", {})
+        if key.strip():
+            stored["schluessel"][provider] = key.strip()
+        else:
+            stored["schluessel"].pop(provider, None)
+    SETTINGS_PATH.parent.mkdir(exist_ok=True)
+    SETTINGS_PATH.write_text(json.dumps(stored, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    SETTINGS_PATH.chmod(0o600)
+    return load()
+
+
+def api_key(provider: str, settings: dict | None = None) -> str:
+    settings = settings or load()
+    env = ANBIETER.get(provider, {}).get("env")
+    return settings["schluessel"].get(provider) or (os.environ.get(env, "") if env else "")
+
+
+def base_url(section: dict) -> str:
+    """URL aus der Einstellung, sonst die bekannte URL des Anbieters."""
+    return (section.get("url") or ANBIETER[section["anbieter"]]["url"]).rstrip("/")
+
+
+def is_local(section: dict) -> bool:
+    host = urlparse(base_url(section)).hostname or ""
+    return host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".local")
+
+
+def relevance_mode(settings: dict) -> str:
+    """Welche Schwellen gelten: Ähnlichkeit ohne Reranker, sonst die des Rerankers."""
+    return settings["suche"]["reranker"] if settings["suche"]["reranker"] != "aus" else "aehnlichkeit"
+
+
+def thresholds(settings: dict) -> dict:
+    return settings["suche"]["schwellen"][relevance_mode(settings)]
+
+
+def public(settings: dict | None = None) -> dict:
+    """Für die Oberfläche: API-Keys nur als "ist gesetzt" plus die letzten 4 Zeichen."""
+    settings = copy.deepcopy(settings or load())
+    settings["schluessel"] = {
+        p: {"gesetzt": bool(k := api_key(p, settings)), "ende": k[-4:] if len(k) > 8 else "", "aus_umgebung": not settings["schluessel"].get(p) and bool(k)}
+        for p in ANBIETER
+    }
+    return settings

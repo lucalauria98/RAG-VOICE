@@ -1,12 +1,10 @@
 """Für den Chef: offene Fragen durchgehen, beantworten und in die Wissensbasis übernehmen."""
 
-import json
-
-import ollama
-
-from boss_core import DIRECT_MAX, load_open_questions, save_open_questions, search
-from config import DOC_PATH, EMBED_MODEL, LLM_MODEL
+import anbieter
+from boss_core import llm_text, load_open_questions, save_open_questions
+from config import DOC_PATH
 from ingest import main as ingest
+from suche import rerank, search, zone
 
 # Offene Fragen mit kleinerem Abstand gelten als dieselbe Frage. Bewusst streng: "Gehalt" und
 # "Gehaltserhöhung" liegen bei 0.25 – lieber zweimal fragen als zwei Fragen mit einer Antwort abspeisen.
@@ -20,7 +18,7 @@ def cos_dist(a: list[float], b: list[float]) -> float:
 
 def group(entries: list[dict]) -> list[list[dict]]:
     """Ähnliche Fragen zusammenfassen, damit der Chef jede nur einmal beantwortet."""
-    vectors = ollama.embed(model=EMBED_MODEL, input=[e["frage"] for e in entries])["embeddings"]
+    vectors = anbieter.embedder().embed([e["frage"] for e in entries])
     groups: list[tuple[list[float], list[dict]]] = []  # (Vektor der ersten Frage, alle Einträge)
     for entry, vector in zip(entries, vectors):
         for first, members in groups:
@@ -35,19 +33,21 @@ def group(entries: list[dict]) -> list[list[dict]]:
 def suggest_question(questions: list[str]) -> str:
     """Allgemeine Formulierung für die Wissensbasis, ohne Namen und Details aus den Originalfragen."""
     listed = "\n".join(f"- {q}" for q in questions)
-    response = ollama.chat(
-        model=LLM_MODEL,
-        messages=[{"role": "user", "content": (
-            f"Mitarbeiter haben ihrem Chef diese Frage(n) gestellt:\n{listed}\n\n"
-            "Formuliere daraus genau eine kurze, allgemeine Frage für die Wissensbasis, aus Sicht des "
-            "Mitarbeiters und in der Ich-/Du-Form, so wie diese Beispiele: \"Darf ich im Homeoffice arbeiten?\", "
-            "\"Wann soll ich dich direkt anrufen?\". Niemals siezen. Keine Namen, Kunden oder persönlichen "
-            "Details. Antworte als JSON: {\"frage\": \"...\"}"
-        )}],
-        format={"type": "object", "properties": {"frage": {"type": "string"}}, "required": ["frage"]},
-        options={"temperature": 0},
+    return llm_text(
+        f"Mitarbeiter haben ihrem Chef diese Frage(n) gestellt:\n{listed}\n\n"
+        "Formuliere daraus genau eine kurze, allgemeine Frage für die Wissensbasis, aus Sicht des "
+        "Mitarbeiters und in der Ich-/Du-Form, so wie diese Beispiele: \"Darf ich im Homeoffice arbeiten?\", "
+        "\"Wann soll ich dich direkt anrufen?\". Niemals siezen. Keine Namen, Kunden oder persönlichen "
+        "Details. Antworte als JSON: {\"frage\": \"...\"}",
+        "frage",
     )
-    return json.loads(response["message"]["content"])["frage"].strip()
+
+
+def nearest(questions: list[str]) -> dict:
+    """Der passendste vorhandene Eintrag und ob er die Frage(n) vermutlich schon beantwortet."""
+    hits = rerank(questions, search(questions))
+    best = max(hits, key=lambda h: h["relevanz"])
+    return {"titel": best["titel"], "art": best["art"], "relevanz": best["relevanz"], "abgedeckt": zone(best["relevanz"]) == "antwort"}
 
 
 def append_entry(question: str, answer: str) -> None:
@@ -76,13 +76,13 @@ def main() -> None:
             print(f"   – {e['frage']}  ({e['zeit'][:10]})")
 
         # Aktuell prüfen – eine Antwort von gerade eben deckt diese Frage vielleicht schon ab.
-        nearest = search([e["frage"] for e in members])[0]
-        covered = nearest["distance"] <= DIRECT_MAX
+        near = nearest([e["frage"] for e in members])
+        covered = near["abgedeckt"]
         if covered:
-            print(f"   Wird vermutlich schon beantwortet durch: {nearest['question']} (Abstand {nearest['distance']:.3f})")
+            print(f"   Wird vermutlich schon beantwortet durch: {near['titel']} (Relevanz {near['relevanz']:.3f})")
             options = "[e]rledigt, [a]ntworten, [v]erwerfen, [s]päter, [q] beenden: "
         else:
-            print(f"   Nächster vorhandener Eintrag: {nearest['question']} (Abstand {nearest['distance']:.3f})")
+            print(f"   Nächster vorhandener Eintrag: {near['titel']} (Relevanz {near['relevanz']:.3f})")
             options = "[a]ntworten, [v]erwerfen, [s]päter, [q] beenden: "
 
         choice = input(options).strip().lower()

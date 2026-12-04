@@ -51,3 +51,6 @@ Sowas beantworte ich nicht und hat Sie auch nichts zu interessieren.
 
 ## Wann habe ich dienstags Feierabend?
 Sofern keine offene Arbeiten stattfinden, ab 15 in absprache mit dem Vorgesetzten.
+
+## Gibt es Firmenwagen?
+Nein

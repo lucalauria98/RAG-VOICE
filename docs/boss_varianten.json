@@ -168,5 +168,15 @@
       "Chef, wann darf ich dienstags heim, wenn ich fertig bin?",
       "Chef, wann ist dienstags Schluss, wenn ich meine Arbeit erledigt habe?"
     ]
+  },
+  "ae70cbc26fb6": {
+    "frage": "Gibt es Firmenwagen?",
+    "varianten": [
+      "Chef, kriege ich bei euch einen Firmenwagen?",
+      "Chef, gibt's hier Dienstwagen?",
+      "Chef, muss ich mir ein Auto selbst besorgen oder gibt's da was von der Firma?",
+      "Chef, wird ein Firmenwagen gestellt?",
+      "Chef, krieg ich ein Auto von der Firma?"
+    ]
   }
 }

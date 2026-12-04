@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frag den Boss</title>
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand">
+      <strong>Frag den Boss</strong>
+      <span>RAG mit LangGraph</span>
+    </div>
+    <a href="#chat" data-view="chat">Chat</a>
+    <a href="#wissen" data-view="wissen">Wissen <span class="nav-dot" id="nav-wissen" hidden title="Änderungen nicht eingelesen"></span></a>
+    <a href="#karte" data-view="karte">Vektorkarte</a>
+    <a href="#offen" data-view="offen">Offene Fragen <span class="nav-badge" id="nav-offen" hidden></span></a>
+    <a href="#einstellungen" data-view="einstellungen">Einstellungen</a>
+    <div class="sidebar-status" id="status">Verbinde …</div>
+  </nav>
+
+  <main>
+    <!-- Chat -->
+    <section class="view view-chat" id="view-chat" hidden>
+      <div class="chat-col">
+        <header class="view-head">
+          <div>
+            <h1>Chat</h1>
+            <p id="chat-sub">Frag, was Mitarbeiter wissen wollen. Antworten kommen nur aus deiner Wissensbasis und deinen Dokumenten.</p>
+          </div>
+          <button class="btn ghost" id="chat-new" type="button">Neues Gespräch</button>
+        </header>
+        <div class="messages" id="messages"></div>
+        <div class="quick" id="quick" hidden>
+          <button class="btn" type="button" data-reply="ja">Ja</button>
+          <button class="btn" type="button" data-reply="nein">Nein</button>
+        </div>
+        <form class="composer" id="chat-form">
+          <input id="chat-input" placeholder="Frag den Boss …" autocomplete="off">
+          <button class="btn primary" type="submit">Senden</button>
+        </form>
+      </div>
+      <aside class="inspector" id="inspector"></aside>
+    </section>
+
+    <!-- Wissen -->
+    <section class="view view-page" id="view-wissen" hidden>
+      <header class="view-head">
+        <div>
+          <h1>Wissen</h1>
+          <p id="kb-sub">Fragen & Antworten, Ordner und Dokumente, aus denen geantwortet wird.</p>
+        </div>
+        <div class="head-actions">
+          <span class="pill" id="kb-sync"></span>
+          <button class="btn" id="kb-ingest" type="button">Einlesen</button>
+        </div>
+      </header>
+      <div class="tabs" role="tablist">
+        <button class="tab" type="button" data-tab="faq">Fragen & Antworten</button>
+        <button class="tab" type="button" data-tab="quellen">Ordner & Dokumente</button>
+      </div>
+      <div id="tab-faq">
+        <div class="toolbar">
+          <input id="kb-filter" type="search" placeholder="Einträge filtern …">
+          <button class="btn primary" id="kb-add" type="button">Neuer Eintrag</button>
+        </div>
+        <div id="kb-form-slot"></div>
+        <div class="kb-list" id="kb-list"></div>
+      </div>
+      <div id="tab-quellen" hidden>
+        <div class="card add-source">
+          <div class="add-grid">
+            <div class="add-col">
+              <h2>Ordner oder Datei von diesem Rechner</h2>
+              <p class="muted small">Die Dateien bleiben, wo sie sind. Beim Einlesen werden nur neue und geänderte Dateien verarbeitet.</p>
+              <div class="row-gap">
+                <button class="btn" id="src-browse" type="button">Ordner durchsuchen …</button>
+              </div>
+              <form class="path-form" id="src-path-form">
+                <input id="src-path" placeholder="/Users/…/Handbuch oder /Users/…/faq.csv" autocomplete="off">
+                <select id="src-type">
+                  <option value="ordner">Dokumente</option>
+                  <option value="faq">Fragen & Antworten (.md / .csv)</option>
+                </select>
+                <button class="btn primary" type="submit">Hinzufügen</button>
+              </form>
+            </div>
+            <div class="add-col">
+              <h2>Hochladen</h2>
+              <p class="muted small">Kopien landen in <code>data/uploads/</code>.</p>
+              <div class="dropzone" id="dropzone">
+                <span>Dateien oder Ordner hierher ziehen</span>
+                <div class="row-gap">
+                  <button class="btn small" id="upload-files" type="button">Dateien wählen</button>
+                  <button class="btn small" id="upload-folder" type="button">Ordner wählen</button>
+                </div>
+                <input type="file" id="upload-files-input" multiple hidden>
+                <input type="file" id="upload-folder-input" webkitdirectory multiple hidden>
+              </div>
+            </div>
+          </div>
+          <p class="muted small" id="src-types"></p>
+        </div>
+        <div id="src-list"></div>
+      </div>
+    </section>
+
+    <!-- Vektorkarte -->
+    <section class="view view-page" id="view-karte" hidden>
+      <header class="view-head">
+        <div>
+          <h1>Vektorkarte</h1>
+          <p>Jeder Punkt ist ein gespeicherter Vektor. Nah beieinander heißt: ähnliche Bedeutung. Gib eine Frage ein, um zu sehen, wo sie landet.</p>
+        </div>
+      </header>
+      <form class="toolbar" id="map-form">
+        <input id="map-input" placeholder="Frage einzeichnen, z. B. „Muss ich dich anrufen, wenn was brennt?“" autocomplete="off">
+        <button class="btn primary" type="submit">Einzeichnen</button>
+        <button class="btn ghost" id="map-clear" type="button">Leeren</button>
+      </form>
+      <div class="map-chips" id="map-chips"></div>
+      <div class="map-wrap">
+        <div class="map-canvas" id="map-canvas"></div>
+        <aside class="map-side" id="map-side"></aside>
+      </div>
+    </section>
+
+    <!-- Offene Fragen -->
+    <section class="view view-page" id="view-offen" hidden>
+      <header class="view-head">
+        <div>
+          <h1>Offene Fragen</h1>
+          <p>Was das System nicht beantworten konnte, ohne Namen notiert. Ähnliche Fragen sind zu einem Thema gruppiert, damit du jede nur einmal beantwortest.</p>
+        </div>
+        <button class="btn" id="open-reload" type="button">Aktualisieren</button>
+      </header>
+      <div id="open-list"></div>
+    </section>
+
+    <!-- Einstellungen -->
+    <section class="view view-page" id="view-einstellungen" hidden>
+      <header class="view-head">
+        <div>
+          <h1>Einstellungen</h1>
+          <p>Welches Sprachmodell antwortet, womit gesucht und gerankt wird und was du im Chat siehst.</p>
+        </div>
+      </header>
+      <form id="settings-form" class="settings"></form>
+    </section>
+  </main>
+</div>
+
+<dialog class="browser" id="browser">
+  <form method="dialog" class="browser-inner">
+    <header>
+      <h2>Ordner wählen</h2>
+      <div class="browser-fav" id="browser-fav"></div>
+      <div class="browser-path" id="browser-path"></div>
+    </header>
+    <ul class="browser-list" id="browser-list"></ul>
+    <footer>
+      <span class="muted small" id="browser-info"></span>
+      <div class="row-gap">
+        <button class="btn ghost" value="cancel">Abbrechen</button>
+        <button class="btn primary" id="browser-take" type="button">Diesen Ordner hinzufügen</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+<script src="/ui/app.js"></script>
+</body>
+</html>
