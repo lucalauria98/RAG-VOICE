@@ -198,5 +198,1065 @@
       "Samstag, wann darf ich dann eigentlich aufhören?",
       "Chef, Samstag, wann kann ich mich auf den Feierabend freuen?"
     ]
+  },
+  "2f02f9d60459": {
+    "frage": "Wann kann ich Feierabend machen?",
+    "varianten": [
+      "Chef, wann darf ich heute nach Hause?",
+      "Chef, wann ist bei dir Feierabend für mich?",
+      "Chef, wann kann ich mich eigentlich schon auf den Feierabend freuen?",
+      "Chef, wann darf ich heute Schluss machen?",
+      "Chef, wann bin ich heute raus?"
+    ]
+  },
+  "8cbe340a2a8c": {
+    "frage": "Wie sehen meine Arbeitszeiten aus?",
+    "varianten": [
+      "Hey, wann muss ich denn grundsätzlich da sein und wann kann ich gehen?",
+      "Sag mal, wie sind denn meine Arbeitszeiten so geregelt?",
+      "Könntest du mir kurz sagen, wann ich arbeiten muss und wann nicht?",
+      "Was ist denn so der übliche Zeitrahmen, in dem ich arbeiten soll?",
+      "Wie sieht's denn mit meinen Arbeitszeiten aus? Muss ich da feste Zeiten einhalten?"
+    ]
+  },
+  "5b44e22b79db": {
+    "frage": "Wie viele Stunden muss ich pro Woche arbeiten?",
+    "varianten": [
+      "Chef, wie viele Stunden soll ich eigentlich die Woche ranhaun?",
+      "Sag mal, wie viele Arbeitsstunden sind bei mir pro Woche eingeplant?",
+      "Wie viel muss ich hier pro Woche ackern?",
+      "Chef, wie viele Stunden muss ich arbeiten, oder steht das irgendwo im Vertrag?",
+      "Wie viele Stunden sind meine wöchentliche Arbeitszeit?"
+    ]
+  },
+  "e77416882a05": {
+    "frage": "Wann fängt der Arbeitstag an?",
+    "varianten": [
+      "Hey, wann muss ich denn spätestens da sein?",
+      "Sag mal, um wie viel Uhr soll ich ungefähr online sein?",
+      "Also, wann fange ich so ungefähr an, wenn ich früher starten will?",
+      "Was ist der früheste Zeitpunkt, ab dem ich erreichbar sein muss?",
+      "Könntest du mir kurz sagen, wann der Arbeitstag so losgeht?"
+    ]
+  },
+  "6860549ffafb": {
+    "frage": "Was gilt für Überstunden?",
+    "varianten": [
+      "Hey, wie läuft's eigentlich mit Überstunden? Muss ich die anmelden?",
+      "Sag mal, wenn ich mal länger arbeiten muss, wie machen wir das?",
+      "Ich hab' bald mal Überstunden angesammelt, wie kriege ich die verrechnet?",
+      "Was muss ich beachten, wenn ich mal Überstunden schaffe?",
+      "Wie funktioniert das mit Überstunden – kriege ich die bezahlt oder muss ich Urlaub nehmen?"
+    ]
+  },
+  "88b511ed95fa": {
+    "frage": "Wie lange ist die Mittagspause?",
+    "varianten": [
+      "Hey, wie viel Zeit hab ich denn für Mittagspause?",
+      "Sag mal, wie lange darf ich mittags weg?",
+      "Was ist denn so der übliche Mittagspausen-Zeitraum?",
+      "Darf ich mittags 30 Minuten Pause machen oder länger?",
+      "Wie sieht's mit der Mittagspause aus? Wann kann ich da raus?"
+    ]
+  },
+  "1bfbf8989393": {
+    "frage": "Muss ich meine Arbeitszeit erfassen?",
+    "varianten": [
+      "Hey, muss ich meine Stunden irgendwie notieren?",
+      "Sag mal, wie muss ich meine Arbeitszeiten dokumentieren?",
+      "Vergiss ich was, wenn's um die Arbeitszeit geht? Muss ich die irgendwo eintragen?",
+      "Wie mach ich das eigentlich mit der Zeiterfassung?",
+      "Muss ich meine Arbeitszeit ins System eintragen oder wie?"
+    ]
+  },
+  "db5bd42a1240": {
+    "frage": "Darf ich früher gehen, wenn ich einen Termin habe?",
+    "varianten": [
+      "Hey, ich hab morgen einen Termin. Kann ich dann früher raus?",
+      "Chef, wenn ich mal früher gehen muss wegen 'nem Termin, ist das okay?",
+      "Ich hab 'nen Arzttermin. Kann ich da früher gehen und muss ich was beachten?",
+      "Was muss ich machen, wenn ich wegen 'nem Termin früher gehen will?",
+      "Könnte ich mal früher gehen, wenn ich 'nen Termin hab? Wie regel ich das am besten?"
+    ]
+  },
+  "90426286b4ac": {
+    "frage": "Wie funktioniert die Vertretung, wenn ich nicht da bin?",
+    "varianten": [
+      "Chef, was muss ich machen, wenn ich mal nicht im Büro bin, damit alles weiterläuft?",
+      "Wenn ich Urlaub nehme, wer springt dann ein und wie sorge ich dafür, dass die Arbeit nicht liegen bleibt?",
+      "Was muss ich tun, damit die Kollegen wissen, wer mich vertritt, wenn ich nicht da bin?",
+      "Wie mach ich's richtig, wenn ich nicht da bin, damit jemand anderes meine Aufgaben übernehmen kann?",
+      "Was muss ich vorbereiten, wenn ich mal nicht kann, damit alles reibungslos läuft?"
+    ]
+  },
+  "c775fb2a5760": {
+    "frage": "Muss ich am Wochenende erreichbar sein?",
+    "varianten": [
+      "Hey, muss ich am Wochenende ständig erreichbar sein oder kann ich mich entspannen?",
+      "Chef, bin ich am Wochenende eigentlich frei oder muss ich trotzdem was checken?",
+      "Sag mal, muss ich am Wochenende aufpassen oder kann ich das gut aushalten?",
+      "Bin ich am Wochenende eigentlich raus oder muss ich im Notfall doch ran?",
+      "Chef, muss ich am Wochenende mein Handy im Blick haben oder kann ich es weglegen?"
+    ]
+  },
+  "82a398999ba5": {
+    "frage": "Wie viele Urlaubstage habe ich?",
+    "varianten": [
+      "Hey, wie viele Urlaubstage stehen mir denn eigentlich zu?",
+      "Sag mal, wie viele Tage Urlaub hab ich pro Jahr?",
+      "Ich wollte mal kurz wissen, wie viele Urlaubstage ich kriege.",
+      "Wie viele Urlaubstage hab ich bei dir?",
+      "Kannst du mir kurz sagen, wie viele Urlaubstage ich habe?"
+    ]
+  },
+  "ece3c5c5cb07": {
+    "frage": "Wie viele Urlaubstage darf ich am Stück nehmen?",
+    "varianten": [
+      "Chef, wie viel Urlaub kann ich maximal am Stück machen?",
+      "Kann ich auch mal 'nen längeren Urlaub nehmen, so 2 Wochen oder mehr? Wie viel geht da?",
+      "Wenn ich 'nen größeren Urlaub brauche, wie lange darf ich maximal weg?",
+      "Was ist, wenn ich mal 'ne richtig lange Auszeit brauche? Wie viele Tage am Stück sind drin?",
+      "Ich plane mal 'nen längeren Urlaub. Wie viel Urlaub kann ich maximal am Stück nehmen?"
+    ]
+  },
+  "524cd963c1e1": {
+    "frage": "Kann ich Urlaub kurzfristig nehmen?",
+    "varianten": [
+      "Hey, ich wollte kurz Urlaub nehmen, geht das so kurzfristig?",
+      "Chef, ich hab's nicht ganz mit den Urlaubsregeln verstanden. Kann ich auch mal kurzfristig Urlaub machen?",
+      "Ich brauche dringend mal ein paar Tage frei. Wäre das überhaupt drin, wenn's nicht so lange im Voraus geplant ist?",
+      "Ich hab' 'ne Frage zum Urlaub. Wenn ich's kurzfristig brauche, wie muss ich dich fragen?",
+      "Chef, ich wollte mal schauen, ob ich spontan Urlaub nehmen kann. Was muss ich beachten?"
+    ]
+  },
+  "3e7114401b83": {
+    "frage": "Kann ich Urlaub ins nächste Jahr mitnehmen?",
+    "varianten": [
+      "Hey, darf ich ein paar Urlaubstage ins nächste Jahr rübernehmen?",
+      "Chef, kann ich noch Urlaub nehmen und den dann auf nächstes Jahr verrechnen?",
+      "Wenn ich jetzt noch Urlaub nehme, geht der dann auch ins neue Jahr rein?",
+      "Kann ich noch Urlaubstage übrig lassen und die dann im nächsten Jahr nutzen?",
+      "Hab ich noch Urlaub, den ich dieses Jahr noch nehmen kann, der dann ins nächste Jahr übergeht?"
+    ]
+  },
+  "8e34f494e091": {
+    "frage": "Was mache ich, wenn ich krank bin?",
+    "varianten": [
+      "Hey, was muss ich machen, wenn ich mal nicht zur Arbeit kommen kann?",
+      "Was soll ich tun, wenn ich krank werde und nicht arbeiten kann?",
+      "Sag mal, wie kündige ich, wenn ich mich krank melde?",
+      "Was ist der richtige Weg, um mich krank zu melden?",
+      "Wenn ich krank bin, wie benachrichtige ich dich am besten?"
+    ]
+  },
+  "7f4e2c4fa27f": {
+    "frage": "Ab wann brauche ich eine Krankmeldung vom Arzt?",
+    "varianten": [
+      "Hey, sag mal, wann muss ich eigentlich 'ne Arbeitsunfähigkeitsbescheinigung vom Doc bringen, wenn ich krank bin?",
+      "Chef, kurze Frage: Ab wann brauch ich denn so 'ne Krankschreibung, wenn ich mal nicht kommen kann?",
+      "Wenn ich krank bin, muss ich dann direkt am vierten Tag 'ne Bescheinigung abgeben? Oder gibt's da Spielraum?",
+      "Was ist, wenn ich mal nicht zur Arbeit kommen kann? Wann muss ich dir Bescheid geben und welche Art von Bescheinigung brauch ich?",
+      "Chef, wie lange darf ich eigentlich krank sein, bevor ich 'ne Krankschreibung einreichen muss?"
+    ]
+  },
+  "e123649da51e": {
+    "frage": "Was mache ich, wenn mein Kind krank ist?",
+    "varianten": [
+      "Hey, was muss ich machen, wenn mein Kind plötzlich krank wird und ich nicht zur Arbeit kommen kann?",
+      "Was ist, wenn mein Kind krank ist? Wie kriege ich das mit der Arbeit unter einen Hut?",
+      "Wenn mein Kind krank wird, muss ich dich informieren? Und wie läuft das mit den Tagen ab?",
+      "Was mach ich, wenn mein Kind krank wird und ich fehlen muss? Gibt's da spezielle Regeln?",
+      "Ich hab' Angst, dass mein Kind krank wird. Was muss ich dann machen, damit das für die Arbeit okay ist?"
+    ]
+  },
+  "e92dd916a6c0": {
+    "frage": "Darf ich Urlaub nehmen, wenn ich krank war?",
+    "varianten": [
+      "Hey, was passiert, wenn ich im Urlaub krank werde? Muss ich dann Urlaubstage abgeben?",
+      "Stell dir vor, ich bin im Urlaub und werde krank. Zählt das dann als Urlaub?",
+      "Ich hab Urlaub geplant, aber was, wenn ich mich dann doch noch krank melde? Wie läuft das ab?",
+      "Wenn ich im Urlaub krank werde und ein Attest brauche, wird der Urlaub dann trotzdem angerechnet?",
+      "Könntest du mir kurz sagen, wie das mit Urlaub und Krankheit zusammenhängt? Muss ich Urlaubstage dafür opfern?"
+    ]
+  },
+  "6e56487a4b49": {
+    "frage": "Wie melde ich eine Elternzeit oder Auszeit?",
+    "varianten": [
+      "Hey, wie muss ich vorgehen, wenn ich mal länger Pause vom Job machen will, z.B. für meine Kinder?",
+      "Sag mal, was muss ich tun, wenn ich mal eine Auszeit brauche?",
+      "Ich überlege, mal länger weg vom Schreibtisch zu sein. Wie kriege ich das hin?",
+      "Wie funktioniert das eigentlich mit der Elternzeit oder so? Was muss ich beachten?",
+      "Ich brauche mal länger frei. Wie melde ich das richtig?"
+    ]
+  },
+  "78537c5eed8a": {
+    "frage": "Gibt es Sonderurlaub?",
+    "varianten": [
+      "Hey, kann ich bei Bedarf mal Sonderurlaub nehmen?",
+      "Was ist, wenn was Schlimmes passiert, gibt's da dann Urlaub?",
+      "Wenn ich mal 'nen wichtigen privaten Termin hab, kann ich da frei nehmen?",
+      "Hab ich Anspruch auf Sonderurlaub, z.B. bei 'ner Hochzeit?",
+      "Was mach ich, wenn ich wegen 'ner familiären Sache mal nicht da sein kann?"
+    ]
+  },
+  "aac58a8d24cd": {
+    "frage": "Wie melde ich einen Homeoffice-Tag an?",
+    "varianten": [
+      "Hey, wie muss ich eigentlich einen Tag im Homeoffice melden?",
+      "Sag mal, wie mach ich's, wenn ich mal von zu Hause aus arbeite?",
+      "Kannst du mir kurz sagen, wie ich einen Homeoffice-Tag eintragen muss?",
+      "Wo muss ich eintragen, wenn ich einen Tag im Homeoffice bin?",
+      "Wie kündige ich an, wenn ich zu Hause arbeite?"
+    ]
+  },
+  "625a0125dc02": {
+    "frage": "Muss ich im Homeoffice erreichbar sein?",
+    "varianten": [
+      "Chef, muss ich im Homeoffice ständig online sein und auf Anrufe/Nachrichten reagieren?",
+      "Sag mal, bin ich im Homeoffice verpflichtet, immer erreichbar zu sein?",
+      "Wie sieht's aus mit Erreichbarkeit im Homeoffice? Muss ich ständig am Ball sein?",
+      "Chef, muss ich im Homeoffice ständig auf Nachrichten und Anrufe warten?",
+      "Bin ich verpflichtet, im Homeoffice ständig online zu sein und schnell zu antworten?"
+    ]
+  },
+  "05d60ea4c042": {
+    "frage": "Wer bezahlt meine Ausstattung im Homeoffice?",
+    "varianten": [
+      "Hey, was ist mit meinem Homeoffice-Equipment? Wer zahlt was?",
+      "Sag mal, Laptop und Kopfhörer sind ja klar, aber was ist mit Schreibtisch und so? Muss ich die selbst besorgen?",
+      "Homeoffice-Zeug: Wer springt für was auf?",
+      "Ich bin grad am Homeoffice einrichten, wer übernimmt die Kosten für die Technik?",
+      "Könntest du mir kurz sagen, wer für meine Homeoffice-Ausrüstung aufkommt?"
+    ]
+  },
+  "f8e5981aa37d": {
+    "frage": "Darf ich im Ausland arbeiten?",
+    "varianten": [
+      "Hey, ich hab überlegt, kurz ins Ausland zu fahren, geht das grundsätzlich?",
+      "Wenn ich mal für ein paar Tage im EU-Ausland arbeiten müsste, wie muss ich das angehen?",
+      "Könnte ich für ein paar Tage ins Ausland reisen, um dort zu arbeiten? Was muss ich beachten?",
+      "Ich wollte mal kurz ins Ausland, um da zu arbeiten. Ist das so okay, und was muss ich vorher klären?",
+      "Wenn ich im Ausland arbeiten müsste, wie lange wäre das maximal und muss ich dich vorher fragen?"
+    ]
+  },
+  "51a5f42b8c39": {
+    "frage": "Wie reserviere ich einen Platz im Büro?",
+    "varianten": [
+      "Hey, wie krieg ich eigentlich 'nen Schreibtisch hier im Büro?",
+      "Sag mal, wo muss ich mich eintragen, wenn ich 'nen Arbeitsplatz brauche?",
+      "Kannst du mir kurz sagen, wie ich mir 'nen Platz im Büro buchen kann?",
+      "Wo muss ich anmelden, wenn ich mal kurz hier arbeiten will?",
+      "Wie funktioniert das mit den Schreibtischreservierungen?"
+    ]
+  },
+  "01d9b69fd2d3": {
+    "frage": "Wo finde ich Besprechungsräume?",
+    "varianten": [
+      "Hey, kannst du mir kurz sagen, wo ich Besprechungsräume buchen kann?",
+      "Wo kann ich eigentlich Räume für Meetings finden?",
+      "Sag mal, wie kriege ich 'nen Besprechungsraum?",
+      "Wo muss ich Besprechungsräume reservieren?",
+      "Wo finde ich die Infos zu den Besprechungsräumen?"
+    ]
+  },
+  "c006a4613981": {
+    "frage": "Wer kümmert sich um Kaffee und Küche?",
+    "varianten": [
+      "Hey, wer ist eigentlich für Kaffee und Küche zuständig?",
+      "Sag mal, wer räumt hier so den Kaffee- und Küchenbereich ab?",
+      "Wer kümmert sich um Kaffee und Küche? Und wer räumt die Spülmaschine aus?",
+      "Kaffee und Küche – wer hilft da aus?",
+      "Wer ist für die Küche zuständig? Und gibt's da so 'ne Regel, wer die Spülmaschine macht?"
+    ]
+  },
+  "ab3d3c54c6d6": {
+    "frage": "Darf ich Besuch ins Büro mitbringen?",
+    "varianten": [
+      "Hey, kann ich mal jemanden mit ins Büro holen?",
+      "Chef, darf ich ab und zu jemanden zum Büro einladen?",
+      "Wenn ich mal Besuch ins Büro mitbringen will, ist das okay?",
+      "Ich hab mal 'ne Frage zum Thema Besucher: Kann ich da jemanden mitbringen?",
+      "Chef, was ist, wenn ich jemanden mitbringen möchte – geht das grundsätzlich?"
+    ]
+  },
+  "b8a0d5c7fe36": {
+    "frage": "Wen frage ich bei Problemen mit dem Arbeitsplatz?",
+    "varianten": [
+      "Hey, wer ist der Ansprechpartner, wenn mal was mit meinem Schreibtisch oder so kaputt ist?",
+      "Wenn ich 'n Problem mit meinem Arbeitsplatz hab, an wen muss ich mich wenden?",
+      "Wo krieg ich Hilfe, wenn was mit meinem Arbeitsplatz nicht stimmt?",
+      "Wer kümmert sich um Probleme mit dem Schreibtisch oder so?",
+      "An wen muss ich mich wenden, wenn was mit meinem Arbeitsplatz nicht in Ordnung ist?"
+    ]
+  },
+  "6526c975a8db": {
+    "frage": "Wie schnell muss ich auf interne Nachrichten antworten?",
+    "varianten": [
+      "Chef, wie zackig muss ich eigentlich auf interne Mails reagieren?",
+      "Hey, wie schnell soll ich bei internen Nachrichten antworten, so ungefähr?",
+      "Chef, gibt's da 'nen Richtwert, wie schnell ich auf interne Nachrichten kommen muss?",
+      "Sag mal, wie lange darf ich denn maximal auf interne Nachrichten warten, bis es eilig wird?",
+      "Chef, wie schnell soll ich eigentlich bei internen Nachrichten antworten, damit's okay ist?"
+    ]
+  },
+  "74c9ccac2edc": {
+    "frage": "Wie rufe ich einen Kunden zurück, den ich verpasst habe?",
+    "varianten": [
+      "Hey, was mach ich, wenn ich mal jemanden vergessen hab anzurufen? Wie schnell soll ich da ran?",
+      "Was ist der beste Weg, um einen verpassten Kunden zurückzurufen? Gibt's da so eine Richtlinie, wie schnell das sein sollte?",
+      "Ich hab jemanden vergessen zurückzurufen. Wie mach ich das am besten und wie lange darf das dauern?",
+      "Wenn ich jemanden verpasse, wann sollte ich ihn wieder anrufen? Und was muss ich dann ins Kundenprofil schreiben?",
+      "Was ist der Plan, wenn ich jemanden vergessen habe anzurufen? Wie schnell muss ich da ran und was muss ich notieren?"
+    ]
+  },
+  "a4cb35f84f00": {
+    "frage": "Wie begrüße ich Kunden am Telefon?",
+    "varianten": [
+      "Hey, wie soll ich am Telefon so richtig nett zu Kunden sein, wenn die anrufen?",
+      "Sag mal, wie begrüße ich die Leute am Telefon so, dass das gut klingt?",
+      "Was sagst du am besten, wenn jemand anruft, um einen guten Eindruck zu machen?",
+      "Ich bin mir unsicher, wie ich Kunden am Telefon begrüßen soll – hast du da 'nen Tipp?",
+      "Wie formuliere ich am besten die Begrüßung, wenn jemand anruft?"
+    ]
+  },
+  "82b1536d965c": {
+    "frage": "Was mache ich, wenn ein Kunde laut wird?",
+    "varianten": [
+      "Hey, was soll ich tun, wenn mal wieder ein Kunde richtig wütend ist?",
+      "Was mach ich, wenn ein Kunde anfängt, richtig laut zu werden? Hab da gerade 'nen Fall.",
+      "Kunde wird aggressiv – was ist da dein Tipp, wie ich damit umgehe?",
+      "Wenn ein Kunde ausrastet, wie soll ich da am besten reagieren?",
+      "Hab gerade 'nen Kunden, der ziemlich aufgebracht ist. Was würdest du da empfehlen?"
+    ]
+  },
+  "afd1477a3b4c": {
+    "frage": "Darf ich einem Kunden eine Verspätung zusagen?",
+    "varianten": [
+      "Hey, darf ich Kunden auch mal sagen, dass was später wird?",
+      "Wenn ich mir nicht sicher bin, ob ich einen Termin einhalten kann, sag ich den Kunden lieber nichts, oder?",
+      "Was mach ich, wenn ich merke, dass ein Termin doch nicht klappt? Soll ich die Kunden dann direkt informieren?",
+      "Darf ich Kunden Termine versprechen, oder muss ich da vorsichtig sein?",
+      "Wenn ich einen Termin nicht schaffen kann, sag ich den Kunden lieber vorher Bescheid, richtig?"
+    ]
+  },
+  "400f30d591b3": {
+    "frage": "Wie schreibe ich eine Absage an einen Kunden?",
+    "varianten": [
+      "Hey, wie formuliere ich am besten eine Absage an Kunden? Was ist da dein Tipp?",
+      "Sag mal, wenn ich mal einen Kunden absagen muss, wie mach ich das am besten, damit das nicht gleich doof klingt?",
+      "Ich muss mal 'ne Absage an einen Kunden schreiben. Was sind da die wichtigsten Punkte, worauf ich achten sollte?",
+      "Wie schreib ich 'ne Absage, die nicht nach 'nem Roman klingt? Was ist da dein Geheimrezept?",
+      "Ich hab 'ne Absage zu verfassen. Was sind die No-Gos, die ich unbedingt vermeiden sollte?"
+    ]
+  },
+  "e213e7c7ff15": {
+    "frage": "Muss ich Gesprächsnotizen von Kundenterminen schreiben?",
+    "varianten": [
+      "Hey, muss ich nach Kundenterminen immer so Notizen machen?",
+      "Sag mal, bin ich verpflichtet, nach jedem Termin was zu notieren, oder ist das so 'wenn du magst'?",
+      "Was genau soll ich nach Kundengesprächen eigentlich in das System schreiben? Brauch ich da einen ganzen Roman?",
+      "Muss ich nach jedem Termin die Kundendaten mit Infos vollscribbeln, oder reicht's mit ein paar Stichpunkten?",
+      "Gibt's da was, was ich nach Kundenterminen machen muss? So, wie Notizen oder so?"
+    ]
+  },
+  "92e0da8af688": {
+    "frage": "Darf ich Kunden private Handynummern geben?",
+    "varianten": [
+      "Chef, darf ich Kundinnen und Kunden meine private Nummer geben oder ist das tabu?",
+      "Kann ich Kundinnen und Kunden meine Handynummer weitergeben oder muss ich die Firmennummer nutzen?",
+      "Wenn ein Kunde meine private Nummer will, darf ich die dann rausgeben oder nicht?",
+      "Ist es okay, wenn ich mal eine private Nummer an einen Kunden weitergebe, oder lieber nur die Firmennummer?",
+      "Chef, darf ich Kundinnen und Kunden meine Nummer geben oder ist das nicht erlaubt?"
+    ]
+  },
+  "7949efc446f0": {
+    "frage": "Darf ich Geschenke von Kunden annehmen?",
+    "varianten": [
+      "Hey, was ist, wenn mir ein Kunde was schenken will? Ist das okay?",
+      "Darf ich mal fragen, wie das mit Geschenken von Kunden aussieht? Gibt's da Regeln?",
+      "Wenn ich mal was von einem Kunden geschenkt bekomme, was darf das denn maximal kosten?",
+      "Ich hab' ne Frage zu Geschenken: Was ist erlaubt, was nicht?",
+      "Könntest du mir kurz sagen, was ich machen darf, wenn mir ein Kunde ein Geschenk macht?"
+    ]
+  },
+  "b0b1d2b67e77": {
+    "frage": "Wie gehe ich mit Kundenanfragen aus den sozialen Netzwerken um?",
+    "varianten": [
+      "Hey, was machst du denn, wenn Kunden dich auf Social Media anschreiben?",
+      "Sag mal, wie soll ich am besten auf Kunden reagieren, die was auf Facebook/Instagram etc. posten?",
+      "Ich hab' ne Frage zu Social Media Anfragen – wie würdest du da vorgehen?",
+      "Was ist der beste Weg, um Kundenanfragen auf Social Media zu beantworten, ohne zu viel zu verraten?",
+      "Kunden schreiben mich auf Social Media an – was ist deine Empfehlung, wie ich das handhaben soll?"
+    ]
+  },
+  "3ab89e5dfde1": {
+    "frage": "Wann nutze ich Telefon, wann E-Mail?",
+    "varianten": [
+      "Hey, wann ist es besser, einfach mal anzurufen statt ne Mail zu schreiben?",
+      "Sag mal, wann soll ich lieber telefonieren und wann reicht ne E-Mail?",
+      "Was ist deine Regel: Wann greife ich zum Telefon und wann tippe ich ne Mail?",
+      "Kurze Frage: Wann ist es okay, dich anzurufen und wann sollte ich lieber ne Mail schicken?",
+      "Wie entscheide ich, ob ich dich anrufe oder dir ne Mail schreibe?"
+    ]
+  },
+  "fa0ec8be51b0": {
+    "frage": "Wie lange gilt ein Angebot?",
+    "varianten": [
+      "Chef, wie lange sind die Angebote denn gültig?",
+      "Chef, bis wann muss ich ein Angebot nutzen, bevor es abläuft?",
+      "Chef, wie lange bleiben die Angebote so, wie sie sind?",
+      "Chef, wenn ich ein Angebot habe, wie lange ist das dann noch aktuell?",
+      "Chef, wie lange sind die Angebote gültig, bevor ich sie nochmal erneuern muss?"
+    ]
+  },
+  "8a556529af7a": {
+    "frage": "Wer darf Angebote freigeben?",
+    "varianten": [
+      "Hey, bis wann kann ich Angebote selbst freigeben?",
+      "Sag mal, wie hoch ist die Grenze, bis ich Angebote ohne deine Freigabe rausschicken darf?",
+      "Kannst du mir kurz sagen, ab welchem Betrag brauche ich deine Okay für Angebote?",
+      "Was ist der maximale Betrag für Angebote, den ich selbst freigeben darf?",
+      "Bis zu welchem Wert kann ich Angebote freigeben, bevor ich dich brauche?"
+    ]
+  },
+  "c6eb36a4aeb5": {
+    "frage": "Was tue ich, wenn ein Kunde mehr Rabatt will?",
+    "varianten": [
+      "Hey, was mach ich, wenn ein Kunde versucht, den Preis runterzuhandeln?",
+      "Was soll ich sagen, wenn ein Kunde mehr Rabatt haben will?",
+      "Kunde will mehr Rabatt – wie viel kann ich dir geben, bevor ich dich fragen muss?",
+      "Wenn ein Kunde nach einem besseren Preis fragt, wie viel Spielraum hab ich?",
+      "Was ist, wenn ein Kunde versucht, einen Deal auszuhandeln? Wie viel kann ich anbieten?"
+    ]
+  },
+  "737511eabfa7": {
+    "frage": "Darf ich Preise mündlich nennen?",
+    "varianten": [
+      "Kann ich Kunden mal so nebenbei Preise nennen, oder muss ich immer ein Angebot schicken?",
+      "Wenn ich mit jemandem telefoniere, darf ich da schon mal Zahlen fallen lassen, oder muss ich da immer was schriftliches machen?",
+      "Darf ich bei Gesprächen mit Kunden auch mal so 'ungefähre' Preise nennen, oder muss ich immer ein richtiges Angebot erstellen?",
+      "Kann ich Preise mündlich nennen, oder muss ich immer ein Angebot schreiben, damit es verbindlich ist?",
+      "Wenn ich mit einem Kunden telefoniere, darf ich da auch mal so eine Preisvorstellung nennen, oder muss ich immer ein Angebot machen?"
+    ]
+  },
+  "d2f4482edd05": {
+    "frage": "Was kostet ein Standardprojekt?",
+    "varianten": [
+      "Hey, was zahlcen wir denn so ungefähr für ein normales Projekt?",
+      "Chef, was kostet so ein typisches Projekt bei uns? Wo finde ich da Infos?",
+      "Sag mal, was ist mit den Projektpreisen? Wo kann ich die nachschauen?",
+      "Wie viel kostet denn so ein Standardprojekt? Gibt's da eine Liste, die ich checken kann?",
+      "Chef, was kostet ein Projekt ungefähr? Wo finde ich die Preisinformationen?"
+    ]
+  },
+  "0b47cde15a14": {
+    "frage": "Wie geht es nach der Auftragsbestätigung weiter?",
+    "varianten": [
+      "Chef, was muss ich machen, nachdem ich den Auftrag bestätigt habe?",
+      "Okay, Auftrag ist bestätigt – was passiert jetzt damit?",
+      "Nach der Bestätigung: Wie geht's ab?",
+      "Was sind die nächsten Schritte, wenn der Auftrag durch ist?",
+      "Was muss ich jetzt tun, nachdem der Auftrag bestätigt wurde?"
+    ]
+  },
+  "9140160078fd": {
+    "frage": "Wie lange ist die Zahlungsfrist bei Rechnungen?",
+    "varianten": [
+      "Chef, wie viel Zeit hab ich, um Rechnungen zu begleichen?",
+      "Sag mal, wie lange müssen Kunden bei uns bezahlen?",
+      "Chef, wann ist eigentlich Rechnungszahlung fällig?",
+      "Wie lange dauert es normalerweise, bis wir Geld für Rechnungen bekommen?",
+      "Chef, wie sieht's mit der Zahlungsfrist bei Rechnungen aus?"
+    ]
+  },
+  "6b8088003e60": {
+    "frage": "Was mache ich, wenn ein Kunde nicht zahlt?",
+    "varianten": [
+      "Hey, was soll ich tun, wenn ein Kunde seine Rechnung nicht begleicht?",
+      "Was mach ich, wenn ein Kunde nicht zahlt? Gibt's da 'nen bestimmten Ablauf?",
+      "Kunde zahlt nicht – was ist der nächste Schritt?",
+      "Wenn ein Kunde nicht bezahlt, wie gehst du da vor?",
+      "Was muss ich machen, wenn ein Kunde seine Rechnung nicht pünktlich überweist?"
+    ]
+  },
+  "7c50ba43733d": {
+    "frage": "Wie stelle ich eine Rechnung?",
+    "varianten": [
+      "Hey, wie mach ich eigentlich ne Rechnung? Wo muss ich da klicken?",
+      "Chef, sag mal, wie stell ich denn Rechnungen aus? Kannst du mir kurz zeigen?",
+      "Ich muss 'ne Rechnung erstellen, wie geht das am besten? Wo finde ich die Infos?",
+      "Wo muss ich Rechnungen anlegen? Und wie stell ich sicher, dass alles richtig ist?",
+      "Könntest du mir kurz erklären, wie ich 'ne Rechnung generiere? Bin da noch nicht so fit."
+    ]
+  },
+  "89d5af1e5ac4": {
+    "frage": "Wie reiche ich Spesen ein?",
+    "varianten": [
+      "Hey, wie mach ich das eigentlich mit den Spesen? Kannst du mir kurz erklären?",
+      "Sag mal, wie muss ich meine Auslagen abwickeln?",
+      "Ich bin mir unsicher, wie ich meine Spesen einreiche. Könntest du mir das kurz zeigen?",
+      "Wo muss ich meine Belege hochladen und bis wann?",
+      "Wie funktioniert das mit den Spesenabrechnungen?"
+    ]
+  },
+  "92bbc1308c0e": {
+    "frage": "Welche Reisekosten werden übernommen?",
+    "varianten": [
+      "Hey, was darf ich bei Reisen so an Kosten abrechnen?",
+      "Sag mal, wenn ich mal unterwegs bin, was wird da übernommen?",
+      "Könntest du mir kurz sagen, wie die Reisekostenregelung aussieht?",
+      "Was ist bei Reisen erlaubt, was die Kosten angeht?",
+      "Was kann ich bei Reisekosten so ansetzen, ohne dass ich dich fragen muss?"
+    ]
+  },
+  "ff0ae9ed001c": {
+    "frage": "Darf ich mit dem privaten Auto zu Kundenterminen fahren?",
+    "varianten": [
+      "Hey, darf ich für Kundentermine mein eigenes Auto nutzen?",
+      "Kann ich für Termine bei Kunden mein privates Auto nehmen und bekomme dafür was erstattet?",
+      "Wenn ich zu Kunden fahre, wird die Kilometerpauschale dann auch für mein eigenes Auto bezahlt?",
+      "Ich hab'n Termin bei einem Kunden, darf ich dafür mein Auto nehmen? Und wie wird das mit der Bezahlung abgewickelt?",
+      "Könnte ich für Kundentermine mein eigenes Auto nutzen? Was muss ich dafür beachten?"
+    ]
+  },
+  "58340a310efd": {
+    "frage": "Gibt es ein Firmenhandy oder einen Laptop?",
+    "varianten": [
+      "Hab ich einen Laptop, sobald ich anfange? Und wie sieht's mit 'nem Firmenhandy aus?",
+      "Kriege ich 'nen Laptop? Und muss ich mir Sorgen machen wegen 'nem Firmenhandy?",
+      "Laptop ist ja klar, oder? Brauch ich ein Firmenhandy oder nicht?",
+      "Wie stehst du zu Laptops und Handys für Mitarbeiter?",
+      "Laptop ist dabei, richtig? Und was ist mit Firmenhandys – gibt's die?"
+    ]
+  },
+  "9f34d5364063": {
+    "frage": "Darf ich den Firmenlaptop privat nutzen?",
+    "varianten": [
+      "Hey, darf ich meinen Laptop auch mal für private Sachen nutzen?",
+      "Kann ich den Firmenlaptop ab und zu auch privat verwenden, oder ist das tabu?",
+      "Wäre es okay, wenn ich den Laptop ab und zu für persönliche Dinge benutze?",
+      "Darf ich den Laptop auch für private Dinge, wie z.B. E-Mails, nutzen?",
+      "Was ist mit dem Laptop, wenn ich ihn mal privat brauche – geht das?"
+    ]
+  },
+  "1d65cf7c620a": {
+    "frage": "Wie bestelle ich neue Arbeitsmittel?",
+    "varianten": [
+      "Hey, wie kriege ich hier neue Sachen für die Arbeit? Was muss ich machen?",
+      "Sag mal, wenn ich was Neues brauche, wie reißt du das an? Gibt's da einen bestimmten Weg?",
+      "Ich brauch mal was Neues für den Job. Wie stell ich das an, damit das auch klappt?",
+      "Wo muss ich was hinschreiben, wenn ich neue Arbeitsmittel brauche? Und wer muss das dann okay finden?",
+      "Ich will was Neues bestellen. Was muss ich beachten und an wen muss ich mich wenden?"
+    ]
+  },
+  "ad20f8b2064a": {
+    "frage": "Wie bekomme ich Weiterbildung bezahlt?",
+    "varianten": [
+      "Chef, ich hab da 'nen Kurs im Auge, der mir echt helfen könnte. Kann ich den irgendwie auf Firmenkosten machen lassen?",
+      "Hey, ich würde gern 'nen Workshop machen. Können wir da vielleicht die Kosten anteilig übernehmen?",
+      "Ich überlege, mich weiterzubilden. Was muss ich tun, damit das auch bezahlt wird?",
+      "Chef, ich hab da 'nen tollen Weiterbildungskurs gefunden. Wäre das 'ne Option, wenn ich dir die Details schicke?",
+      "Ich will mich gern weiterbilden, aber das kostet ja auch. Wie läuft das bei euch ab, wenn ich das beantragen will?"
+    ]
+  },
+  "b97173f44e56": {
+    "frage": "Wie viele Weiterbildungstage stehen mir zu?",
+    "varianten": [
+      "Hey, wie viele Weiterbildungstage hab ich denn im Jahr?",
+      "Sag mal, wie viele Tage kann ich für Fortbildungen nehmen?",
+      "Ich wollte mich weiterbilden, wie viele Tage dafür genehmigt?",
+      "Hab ich Anspruch auf ein paar Weiterbildungstage? Und werden die bezahlt?",
+      "Wie sieht's mit Weiterbildung aus? Wie viele Tage kann ich dafür einplanen?"
+    ]
+  },
+  "5169d74be72b": {
+    "frage": "Wie sichere ich meine Passwörter?",
+    "varianten": [
+      "Hey, wie mach ich am besten, dass meine Passwörter sicher sind?",
+      "Chef, kannst du mir kurz sagen, wie ich meine Passwörter am besten schütze?",
+      "Ich bin mir unsicher, wie ich meine Passwörter sicher aufbewahren soll. Was empfiehlst du?",
+      "Wo finde ich Infos, wie ich meine Passwörter gut verwalte?",
+      "Sag mal, wie stell ich das am besten an, damit meine Passwörter nicht in die falschen Hände geraten?"
+    ]
+  },
+  "cc8dd6afcf4b": {
+    "frage": "Was mache ich bei einer verdächtigen E-Mail?",
+    "varianten": [
+      "Hey, was soll ich tun, wenn ich 'ne E-Mail kriege, die komisch wirkt?",
+      "Was mach ich, wenn ich so 'ne dubiose E-Mail kriege? Einfach ignorieren und weiterleiten an die IT?",
+      "Was mach ich, wenn ich denke, 'ne E-Mail ist unseriös? Soll ich die löschen und IT informieren?",
+      "Wenn ich 'ne E-Mail kriege, die mir nicht vertraut vorkommt, was ist der richtige Weg?",
+      "Was soll ich machen, wenn ich 'ne E-Mail kriege, bei der ich mir nicht sicher bin, ob sie echt ist?"
+    ]
+  },
+  "6d74e1f9e06e": {
+    "frage": "Wann sperre ich meinen Bildschirm?",
+    "varianten": [
+      "Chef, wann muss ich eigentlich meinen Bildschirm abschließen?",
+      "Hey, wann soll ich meinen Bildschirm sperren, wenn ich kurz weg bin?",
+      "Sag mal, wann ist es wichtig, dass ich meinen Bildschirm sperre?",
+      "Chef, wie lange darf ich meinen Bildschirm ungesperrt lassen, bevor ich ihn sperren muss?",
+      "Was ist die Regel, wann ich meinen Bildschirm sperren soll?"
+    ]
+  },
+  "787778b45d76": {
+    "frage": "Darf ich private Cloud-Dienste für Firmendateien nutzen?",
+    "varianten": [
+      "Hey, darf ich meine eigenen Cloud-Dienste für Arbeitsdateien verwenden?",
+      "Kann ich für Firmenstuff meine persönliche Cloud nutzen, oder muss ich das Firmenlaufwerk nehmen?",
+      "Brauch ich für meine Dateien unbedingt das Firmennetzwerk oder darf ich auch mal meine eigene Cloud nutzen?",
+      "Ich hab überlegt, meine Dateien in meiner Cloud zu speichern. Ist das okay, oder muss ich das auf dem Firmenlaufwerk machen?",
+      "Kann ich meine eigenen Cloud-Dienste für die Arbeit nutzen, oder gibt's da Regeln?"
+    ]
+  },
+  "70aeac242f16": {
+    "frage": "Wie gehe ich mit Kundendaten um?",
+    "varianten": [
+      "Chef, wie soll ich eigentlich mit Kundendaten umgehen, damit alles richtig ist?",
+      "Hey, sag mal, was muss ich bei Kundendaten beachten, damit wir nicht in Schwierigkeiten geraten?",
+      "Chef, wie mach ich's richtig mit den Infos von Kunden? Gibt's da irgendwelche Regeln?",
+      "Chef, woher weiß ich, wie ich mit Kundendaten umgehen muss? Gibt's da 'nen Leitfaden?",
+      "Chef, kurze Frage: Wie behandle ich Kundendaten korrekt?"
+    ]
+  },
+  "8020a05754f1": {
+    "frage": "Wen melde ich bei einer Datenpanne?",
+    "varianten": [
+      "Hey, wer ist der Ansprechpartner, wenn mal was mit Daten schiefgeht?",
+      "Was mach ich, wenn ich denke, da stimmt was mit den Daten nicht? Wen muss ich informieren?",
+      "Stell dir vor, es gibt ein Datenleck – wen sag ich was?",
+      "Wer kriegt's mit, wenn wir 'nen Daten-Notfall haben?",
+      "Wen muss ich informieren, wenn ich 'nen Verdacht auf Datenverlust hab?"
+    ]
+  },
+  "83baaebf66b4": {
+    "frage": "Welche Software darf ich installieren?",
+    "varianten": [
+      "Hey, was darf ich so an Software auf meinem Rechner installieren?",
+      "Kann ich einfach Programme installieren oder muss ich mich absprechen?",
+      "Welche Programme sind okay, wenn ich was Neues installieren will?",
+      "Wo finde ich eine Liste, was ich an Software draufmachen darf?",
+      "Brauch ich 'ne Genehmigung, wenn ich ein neues Programm installieren will?"
+    ]
+  },
+  "9e1e330dc636": {
+    "frage": "Wie melde ich ein IT-Problem?",
+    "varianten": [
+      "Hey, wo muss ich hin, wenn was mit dem Computer nicht klappt?",
+      "Sag mal, wie kriege ich 'nen IT-Support, wenn was kaputt ist?",
+      "Was muss ich machen, wenn mein Rechner zickt? Gibt's da 'nen bestimmten Weg?",
+      "Wo melde ich, wenn ich 'n IT-Problem hab? Muss ich da was ausfüllen?",
+      "Wenn mein Computer nicht läuft, an wen muss ich mich wenden?"
+    ]
+  },
+  "0a9b8ada9bdf": {
+    "frage": "Wo speichere ich Projektdateien?",
+    "varianten": [
+      "Hey, wo muss ich eigentlich die Dateien für die Projekte ablegen?",
+      "Sag mal, wo sind die Projektdateien untergebracht? Nicht auf dem Desktop, oder?",
+      "Wo finde ich den Ordner für die Projektdateien?",
+      "Wo soll ich die Projektdateien speichern, damit es ordentlich bleibt?",
+      "Wo leg ich die Dateien für die Projekte ab? Gibt's da einen bestimmten Ordner?"
+    ]
+  },
+  "3b3c3475b0e6": {
+    "frage": "Wie oft sichere ich meine Arbeit?",
+    "varianten": [
+      "Chef, muss ich meine Dateien manuell speichern, oder läuft da was im Hintergrund?",
+      "Chef, brauche ich mir Sorgen machen, dass meine Arbeit verloren geht, wenn ich auf dem Firmennetzwerk arbeite?",
+      "Chef, wie oft wird hier so gesichert, dass ich meine Arbeit nicht verliere?",
+      "Chef, muss ich meine Dateien regelmäßig sichern, oder kümmert sich das jemand anders?",
+      "Chef, brauche ich mir Gedanken machen, meine Arbeit zu sichern, oder läuft das automatisch?"
+    ]
+  },
+  "8129363c8997": {
+    "frage": "Wie nutze ich KI-Werkzeuge im Arbeitsalltag?",
+    "varianten": [
+      "Hey, kannst du mir kurz sagen, wie ich KI so einsetzen kann, dass es mir hilft, aber wir trotzdem auf der sicheren Seite sind?",
+      "Ich hab überlegt, KI für ein paar Aufgaben zu nutzen. Was darf ich damit machen und was ist tabu?",
+      "Wie kann ich KI im Job sinnvoll einsetzen, ohne dass wir uns Sorgen machen müssen?",
+      "Ich bin grad am überlegen, ob und wie ich KI für meine Arbeit nutzen kann. Was sind deine Tipps?",
+      "Kannst du mir mal kurz erklären, wie ich KI einsetzen kann, aber so, dass wir keine Daten riskieren?"
+    ]
+  },
+  "ac412f3c550d": {
+    "frage": "Wie bereite ich mich auf das Team-Meeting vor?",
+    "varianten": [
+      "Hey, was muss ich denn für unser Team-Meeting vorbereiten?",
+      "Chef, wie bereite ich mich am besten auf das Meeting vor, damit ich auch was beitragen kann?",
+      "Sag mal, was soll ich für das Meeting mitbringen, damit ich nicht doof aussehe?",
+      "Was ist der Trick, um auf dem Meeting gut vorzubereiten?",
+      "Chef, was ist wichtig, wenn ich mich auf das Meeting vorbereite?"
+    ]
+  },
+  "488adcd844c8": {
+    "frage": "Was ist, wenn ich beim Team-Meeting nicht dabei sein kann?",
+    "varianten": [
+      "Hey, was mach ich, wenn ich mal nicht an dem Team-Meeting teilnehmen kann?",
+      "Was soll ich tun, wenn ich ein Mal nicht zum Meeting kommen kann?",
+      "Was ist, wenn ich ausfallen sollte bei einem Meeting?",
+      "Was muss ich machen, wenn ich mal nicht dabei sein kann bei den Team-Meetings?",
+      "Was passiert, wenn ich ein Meeting verpasse?"
+    ]
+  },
+  "696c772222e5": {
+    "frage": "Wo finde ich Protokolle von Meetings?",
+    "varianten": [
+      "Hey, wo krieg ich die Meeting-Notizen her?",
+      "Sag mal, wo sind die Meeting-Protokolle gespeichert?",
+      "Wo kann ich die Zusammenfassungen der Meetings finden?",
+      "Hast du 'ne Ahnung, wo ich die Meeting-Ergebnisse nachlesen kann?",
+      "Wo liegen die Meeting-Dokumente, damit ich mal schauen kann?"
+    ]
+  },
+  "c5c3cf0c42fd": {
+    "frage": "Wie lange dürfen Meetings dauern?",
+    "varianten": [
+      "Chef, wie viel Zeit sollten Meetings eigentlich nicht überschreiten?",
+      "Hey, wie lang sind Meetings bei dir üblicherweise?",
+      "Chef, gibt's bei dir so eine Regel, wie lange Meetings maximal laufen dürfen?",
+      "Sag mal, wie viel Zeit nimmst du dir für Meetings vor?",
+      "Chef, wie lange sind deine Meetings normalerweise – so als Richtlinie?"
+    ]
+  },
+  "dea1b4bbdeb3": {
+    "frage": "Wie plane ich einen Termin mit mir?",
+    "varianten": [
+      "Chef, wie krieg ich denn einen Termin mit dir in den Kalender?",
+      "Hey, wie mach ich's, dass du weißt, ich will mal mit dir sprechen?",
+      "Sag mal, wie kann ich einen Termin mit dir vereinbaren, wenn ich was mit dir klären muss?",
+      "Chef, wie stell ich sicher, dass wir mal Zeit für ein Gespräch finden?",
+      "Wie kann ich dich dafür freimachen, dass wir uns mal unterhalten?"
+    ]
+  },
+  "3dc417e141bb": {
+    "frage": "Wann habe ich ein Mitarbeitergespräch?",
+    "varianten": [
+      "Hey, wann steht mein nächstes Mitarbeitergespräch an?",
+      "Sag mal, wann können wir mal wieder über meine Arbeit quatschen?",
+      "Wann ist denn ungefähr wieder ein Termin für ein Feedback-Gespräch geplant?",
+      "Ich wollte mal fragen, wann ich wieder mit dir über meine Leistung rede.",
+      "Hast du schon überlegt, wann wir unser nächstes Mitarbeitergespräch machen?"
+    ]
+  },
+  "bbf7c7b4dc44": {
+    "frage": "Wie bekomme ich Feedback von dir?",
+    "varianten": [
+      "Chef, wie kann ich am besten Feedback von dir bekommen?",
+      "Sag mal, wann und wie oft können wir mal über meine Arbeit quatschen?",
+      "Wie läuft das bei dir mit Feedback? Kann ich einfach mal fragen, wenn ich was wissen will?",
+      "Wenn ich mal 'ne Frage zur Arbeit hab oder wissen will, wie ich mich schlagen tu', wie stell ich mich am besten bei dir?",
+      "Wie gibst du mir Feedback? Kann ich dich einfach drauf ansprechen?"
+    ]
+  },
+  "e2677751cc53": {
+    "frage": "Wie bekomme ich eine Gehaltserhöhung?",
+    "varianten": [
+      "Chef, was muss ich tun, wenn ich mehr Geld will?",
+      "Sag mal, wie kann ich am besten eine Gehaltserhöhung ansprechen?",
+      "Ich überlege, ob ich nach mehr Geld fragen soll. Wie gehe ich da am besten vor?",
+      "Was kann ich machen, um bei der nächsten Gehaltsverhandlung gut aufgestellt zu sein?",
+      "Chef, wie kann ich meine Chancen auf mehr Gehalt verbessern?"
+    ]
+  },
+  "43d05b88f21f": {
+    "frage": "Wann bekomme ich mein Gehalt?",
+    "varianten": [
+      "Hey, wann ist denn Gehaltstermin?",
+      "Sag mal, wann kommt mein Geld?",
+      "Wann kann ich mit dem Gehalt rechnen?",
+      "Wann wird das Geld auf mein Konto überwiesen?",
+      "Könntest du mir kurz sagen, wann das Gehalt kommt?"
+    ]
+  },
+  "796de9b44db5": {
+    "frage": "Gibt es Urlaubsgeld oder Weihnachtsgeld?",
+    "varianten": [
+      "Chef, kriege ich irgendwas extra zum Weihnachten?",
+      "Chef, gibt's bei euch noch so ein Bonus oder ähnliches?",
+      "Chef, wird irgendwann mal Urlaubsgeld gezahlt oder nur Weihnachtsgeld?",
+      "Chef, was bekomme ich denn so zusätzlich zum Gehalt, wenn ich länger hier bin?",
+      "Chef, gibt's bei euch noch so 'nen Süßigkeiten-Bonus oder so?"
+    ]
+  },
+  "b54079c08b7f": {
+    "frage": "Wie lange dauert die Probezeit?",
+    "varianten": [
+      "Wie lange bin ich denn auf Probe?",
+      "Wie lange dauert es, bis ich 'fest' im Team bin?",
+      "Kannst du mir kurz sagen, wie lange die Probezeit läuft?",
+      "Wie lange muss ich mich erst beweisen?",
+      "Wie lange dauert es, bis ich weiß, ob alles passt?"
+    ]
+  },
+  "575bb9a480d2": {
+    "frage": "Wie kündige ich?",
+    "varianten": [
+      "Chef, was muss ich machen, wenn ich kündigen will?",
+      "Sag mal, wie genau muss ich meine Kündigung formulieren und einreichen?",
+      "Wenn ich gehen möchte, wie läuft das eigentlich ab? Was muss ich beachten?",
+      "Was ist der richtige Weg, um meine Kündigung einzureichen?",
+      "Was muss ich tun, wenn ich mich entschieden habe, das Unternehmen zu verlassen?"
+    ]
+  },
+  "f442f651a4de": {
+    "frage": "Wo finde ich meinen Arbeitsvertrag?",
+    "varianten": [
+      "Hey, wo kriege ich eigentlich meinen Arbeitsvertrag her?",
+      "Sag mal, wo ist denn mein Arbeitsvertrag hinterlegt?",
+      "Ich suche meinen Arbeitsvertrag – wo schaue ich da am besten nach?",
+      "Wo finde ich meinen Vertrag? Hab ich den irgendwo liegen oder muss ich den irgendwo abholen?",
+      "Kannst du mir sagen, wo ich meinen Arbeitsvertrag finden kann?"
+    ]
+  },
+  "e18fd42b66fc": {
+    "frage": "Wie funktioniert Onboarding für neue Kollegen?",
+    "varianten": [
+      "Hey, wie läuft eigentlich das Ankommen für neue Leute hier?",
+      "Sag mal, wie wird denn so ein neuer Kollege hier richtig integriert?",
+      "Was muss ein Neuling so alles beachten, wenn er hier anfängt?",
+      "Wie sieht's denn aus mit der Einarbeitung neuer Mitarbeiter?",
+      "Kannst du mir kurz erklären, wie neue Kollegen hier reingeführt werden?"
+    ]
+  },
+  "e25ed54c55ba": {
+    "frage": "Wie melde ich eine Idee für Verbesserungen?",
+    "varianten": [
+      "Hey, wo kann ich meine Verbesserungsvorschläge loswerden?",
+      "Wo sag ich am besten, wenn mir was Neues einfällt, was wir besser machen könnten?",
+      "Hab ne Idee! Wie bring ich die rüber, damit sie auch gehört wird?",
+      "Wo muss ich hin, wenn ich was Neues vorschlagen will?",
+      "Wo kann ich meine Ideen einbringen, damit sie auch was bringen?"
+    ]
+  },
+  "8c4d28344b86": {
+    "frage": "Wie gehe ich mit Konflikten im Team um?",
+    "varianten": [
+      "Hey, was mach ich, wenn es im Team mal wieder knallt?",
+      "Was soll ich tun, wenn ich mit jemandem im Team nicht klarkomme?",
+      "Ich hab ein Problem mit einem Kollegen, was mach ich jetzt am besten?",
+      "Wenn es Streit im Team gibt, wie soll ich da vorgehen?",
+      "Was ist dein Tipp, wenn es im Team schwierig wird und Leute sich streiten?"
+    ]
+  },
+  "5960939c6fec": {
+    "frage": "Wie melde ich Mobbing oder Diskriminierung?",
+    "varianten": [
+      "Hey, was mach ich, wenn ich hier so 'nen Fall von Mobbing oder Diskriminierung mitbekomme oder selbst betroffen bin? Wen kann ich da ansprechen?",
+      "Sag mal, wenn hier was nicht stimmt, z.B. Mobbing oder so, an wen kann ich mich wenden, ohne Angst zu haben?",
+      "Ich hab da so 'ne Situation, bei der ich mir unsicher bin, ob das Mobbing oder Diskriminierung ist. Wer hilft mir da weiter?",
+      "Was ist der richtige Weg, wenn ich hier was Mist finde, was Mobbing oder Diskriminierung betrifft? Wer kümmert sich darum?",
+      "Wenn hier jemand unfair behandelt wird, wer ist dann die richtige Anlaufstelle? Kann ich da einfach zu dir kommen?"
+    ]
+  },
+  "8b7bac0cc126": {
+    "frage": "Was passiert bei einem Arbeitsunfall?",
+    "varianten": [
+      "Hey, was muss ich machen, wenn ich mich auf der Arbeit verletze?",
+      "Was ist, wenn mir was passiert, während ich arbeite – wer muss ich informieren?",
+      "Sag mal, was passiert, wenn ich mir einen Unfall im Job ziehe?",
+      "Was muss ich tun, wenn ich mich auf der Arbeit verletze oder einen Unfall habe?",
+      "Was muss ich machen, wenn ich auf dem Weg zur Arbeit oder nach Hause einen Unfall habe?"
+    ]
+  },
+  "241cfab73147": {
+    "frage": "Wo ist der Erste-Hilfe-Kasten?",
+    "varianten": [
+      "Hey, weißt du, wo ich den Verbandskasten finde?",
+      "Sag mal, wo ist der Erste-Hilfe-Kasten, falls mal was passiert?",
+      "Wo krieg ich hier den Erste-Hilfe-Kasten her?",
+      "Hast du 'ne Ahnung, wo der Erste-Hilfe-Kasten liegt?",
+      "Wo ist denn der Erste-Hilfe-Kasten, falls ich ihn brauche?"
+    ]
+  },
+  "712aa0157aef": {
+    "frage": "Was ist bei Feueralarm zu tun?",
+    "varianten": [
+      "Hey, was muss ich machen, wenn die Feueralarm-Sirene losgeht?",
+      "Was soll ich tun, wenn der Feueralarm ausgeht?",
+      "Sag mal, was ist bei einem Brandalarm zu beachten?",
+      "Was ist vorgegeben, wenn es Feueralarm gibt?",
+      "Was muss ich machen, wenn der Feuermelder losgeht?"
+    ]
+  },
+  "8b74a245e96e": {
+    "frage": "Wie nehme ich an Schulungen zur Arbeitssicherheit teil?",
+    "varianten": [
+      "Chef, wie läuft das mit den Sicherheitsschulungen? Wann muss ich da wieder hin?",
+      "Hey, sag mal, wann muss ich meine Arbeitssicherheitsschulung machen?",
+      "Chef, wie melde ich mich für die Sicherheitsschulung an?",
+      "Chef, was muss ich machen, um die jährliche Sicherheitsschulung zu absolvieren?",
+      "Chef, wann ist denn wieder die nächste Sicherheitsschulung und wie geht das ab?"
+    ]
+  },
+  "ee50c97f55b3": {
+    "frage": "Wie priorisiere ich meine Aufgaben?",
+    "varianten": [
+      "Hey, wie würdest du denn generell meine Aufgaben einordnen, damit ich weiß, was zuerst kommt?",
+      "Chef, sag mal, wie sortierst du deine Aufgaben? Was ist dir am wichtigsten?",
+      "Ich bin gerade etwas überfordert mit meinen Aufgaben. Hast du vielleicht einen Tipp, wie ich sie am besten angehen sollte?",
+      "Was ist deiner Meinung nach das Wichtigste, was ich heute erledigen muss?",
+      "Ich bin mir unsicher, wo ich anfangen soll. Kannst du mir kurz sagen, welche Aufgaben Priorität haben?"
+    ]
+  },
+  "76a3d2e40365": {
+    "frage": "Was tue ich, wenn ich überlastet bin?",
+    "varianten": [
+      "Hey, was soll ich machen, wenn ich mal gar nicht mehr hinterherkomme?",
+      "Was mach ich, wenn ich merke, dass ich meine Deadlines nicht schaffe?",
+      "Ich hab das Gefühl, ich bin gerade echt überfordert. Was mach ich dann am besten?",
+      "Wenn ich zu viel zu tun habe, wie soll ich das ansprechen?",
+      "Was ist der beste Weg, wenn ich merke, dass ich meine Arbeit nicht mehr schaffe?"
+    ]
+  },
+  "8292c27b143b": {
+    "frage": "Wie dokumentiere ich meine Arbeit?",
+    "varianten": [
+      "Chef, wo muss ich eigentlich meine Aufgaben festhalten?",
+      "Sag mal, wo soll ich meine Arbeit notieren, damit du das auch siehst?",
+      "Wie mach ich's, dass du weißt, was ich so an Aufgaben habe und wann die fertig sein müssen?",
+      "Wo finde ich die Infos, wie ich meine Arbeit richtig ablegen soll?",
+      "Chef, wo muss ich meine Aufgaben eintragen, damit alles klar ist?"
+    ]
+  },
+  "67fef2a26302": {
+    "frage": "Was gehört in eine Abwesenheitsnotiz?",
+    "varianten": [
+      "Hey, was muss ich denn so in meine Abwesenheitsnotiz reinschreiben?",
+      "Sag mal, was gehört eigentlich in so 'ne Abwesenheitsnotiz? Was ist wichtig?",
+      "Wenn ich mal nicht da bin, was muss ich in die Abwesenheitsnotiz schreiben, damit es richtig ist?",
+      "Was muss ich bei meiner Abwesenheitsnotiz beachten? Was ist da Pflicht?",
+      "Könntest du mir kurz sagen, was ich in meine Abwesenheitsnotiz reinschreiben soll?"
+    ]
+  },
+  "50a4969d10b2": {
+    "frage": "Wie schreibe ich eine gute E-Mail-Betreffzeile?",
+    "varianten": [
+      "Hey, wie formuliere ich eigentlich am besten die Betreffzeilen bei E-Mails?",
+      "Sag mal, was muss ich bei E-Mail-Betreffzeilen beachten, damit die auch gut ankommen?",
+      "Ich bin grad am überlegen, wie ich E-Mail-Betreffzeilen schreiben soll – hast du da vielleicht 'nen Tipp?",
+      "Was ist dein Geheimnis für gute E-Mail-Betreffzeilen? Wie machst du das?",
+      "Könntest du mir kurz erklären, wie ich Betreffzeilen für E-Mails gestalten soll, damit die klar sind?"
+    ]
+  },
+  "a5140855a0e9": {
+    "frage": "Wann setze ich dich in CC?",
+    "varianten": [
+      "Hey, wann brauchst du mich denn in CC mit drauf?",
+      "Sag mal, in welchen Fällen soll ich dich eigentlich in CC setzen?",
+      "Wann ist es wichtig, dass du die Mails auch mitbekommst?",
+      "Könntest du mir kurz sagen, wann ich dich in CC nehmen soll?",
+      "In welchen Situationen soll ich dich bitte in CC setzen?"
+    ]
+  },
+  "4b2da4f0847e": {
+    "frage": "Was ist, wenn ich eine Anweisung nicht verstehe?",
+    "varianten": [
+      "Hey, was mach ich, wenn ich mal nicht check, was du von mir willst?",
+      "Sag mal, wenn ich eine Aufgabe nicht ganz verstehe, soll ich lieber gleich fragen?",
+      "Was soll ich tun, wenn ich bei einer Anweisung nicht weiterweiße?",
+      "Wenn ich mir bei einer Sache unsicher bin, soll ich dich lieber fragen, oder wie?",
+      "Was ist der beste Weg, wenn ich eine Anweisung nicht kapiere?"
+    ]
+  },
+  "0dd07769167d": {
+    "frage": "Darf ich Entscheidungen allein treffen?",
+    "varianten": [
+      "Kann ich kleinere Sachen einfach so regeln, ohne dich vorher zu fragen?",
+      "Darf ich kleinere Entscheidungen selbst treffen, oder muss ich immer dein Okay haben?",
+      "Wie viel Geld darf ich ausgeben, bevor ich dich um Erlaubnis bitten muss?",
+      "Wenn ich was entscheiden muss, bis zu welchem Betrag kann ich das dann alleine machen?",
+      "Kann ich bei kleineren Dingen einfach meinen Kopf durchsetzen, oder muss ich dich immer mit einbeziehen?"
+    ]
+  },
+  "fb44c28818c4": {
+    "frage": "Wer vertritt dich, wenn du nicht da bist?",
+    "varianten": [
+      "Wer springt rein, wenn du mal nicht kannst?",
+      "Wen kann ich erreichen, wenn du Urlaub hast oder ausfällst?",
+      "Wer ist für dich zuständig, wenn du nicht im Büro bist?",
+      "Wer hält den Laden am Laufen, wenn du nicht da bist?",
+      "Wer vertritt dich eigentlich, wenn was sein muss?"
+    ]
+  },
+  "93940a53b418": {
+    "frage": "Wie verhalte ich mich auf Messen und Kundenveranstaltungen?",
+    "varianten": [
+      "Chef, was soll ich denn auf Messen und so ungefähr draufhaben, damit ich mich gutiere?",
+      "Hey, was ist bei Messen und Kunden-Events so das Nonplusultra an Verhalten?",
+      "Sag mal, wie soll ich mich bei Messen und so verhalten, damit ich die Firma gut repräsentiere?",
+      "Chef, was muss ich bei Messen und Kundenveranstaltungen beachten, damit ich nicht danebenliege?",
+      "Was ist das Wichtigste, worauf ich bei Messen und Kunden-Events achten sollte?"
+    ]
+  },
+  "e5448f8cd0fe": {
+    "frage": "Was ziehe ich bei Kundenterminen an?",
+    "varianten": [
+      "Chef, was darf ich bei Kundenterminen anziehen?",
+      "Was soll ich anziehen, wenn ich zu Kunden gehe?",
+      "Wie soll ich mich bei Kundenterminen kleiden?",
+      "Was ist bei Kundenbesuchen so üblich an Kleidung?",
+      "Was ist bei Kundenterminen an Kleidung angebracht?"
+    ]
+  },
+  "273841ee072b": {
+    "frage": "Wie gehen wir mit Social Media um?",
+    "varianten": [
+      "Hey, wie soll ich mich bei Social Media verhalten, wenn ich privat posten will?",
+      "Was ist erlaubt, was nicht, wenn's um Social Media geht?",
+      "Kannst du mir kurz sagen, was wir bei Social Media so beachten müssen?",
+      "Wie ist das eigentlich mit Social Media? Darf ich irgendwas posten oder muss ich aufpassen?",
+      "Was gilt bei Social Media, wenn ich was teile?"
+    ]
+  },
+  "2f319370ecbc": {
+    "frage": "Wie reagiere ich auf Presseanfragen?",
+    "varianten": [
+      "Hey, was soll ich machen, wenn Journalisten anrufen oder Mails schreiben?",
+      "Wenn die Presse was will, wer kümmert sich darum? Kann ich die einfach an dich weiterleiten?",
+      "Kriegst du manchmal Anfragen von Journalisten? Was mach ich da am besten?",
+      "Was mach ich, wenn Reporter mich kontaktieren? Soll ich die einfach an dich verweisen?",
+      "Wenn die Presse was wissen will, bin ich raus oder was? Kann ich die an dich schicken?"
+    ]
+  },
+  "9ad79eb7efea": {
+    "frage": "Wie wichtig ist Pünktlichkeit?",
+    "varianten": [
+      "Chef, wie viel Wert legst du eigentlich darauf, dass wir pünktlich sind?",
+      "Sag mal, wie wichtig ist es dir, dass wir nicht zu spät zu Meetings und Kundenterminen kommen?",
+      "Was hältst du davon, wenn's um Pünktlichkeit geht? Brauchen wir da einen straffen Plan?",
+      "Chef, wie eng siehst du das mit der Pünktlichkeit? Was ist da dein Erwartungshorizont?",
+      "Wie wichtig ist es dir, dass wir rechtzeitig da sind, besonders bei Kunden und im Team?"
+    ]
+  },
+  "7cbebebe6649": {
+    "frage": "Wie feiern wir Erfolge im Team?",
+    "varianten": [
+      "Hey, wie machen wir das eigentlich, wenn wir was Cooles im Team erreicht haben?",
+      "Sag mal, was ist üblich, wenn wir ein Projekt fertig haben – gibt's da so ne Art Belohnung?",
+      "Wenn wir was tolles schaffen, wie wird das denn bei uns gefeiert?",
+      "Was machen wir eigentlich, um Erfolge im Team zu würdigen?",
+      "Wie zeigen wir im Team, dass wir was erreicht haben?"
+    ]
+  },
+  "69a3497ce28c": {
+    "frage": "Gibt es Betriebsfeiern oder Teamevents?",
+    "varianten": [
+      "Hey, gibt's bei uns so Events wie Sommerfeste oder was Ähnliches?",
+      "Sag mal, machen wir dieses Jahr wieder 'ne Weihachtsfeier oder so?",
+      "Hab' ich mal gefragt: Gibt's bei euch so Teamevents oder Betriebsfeste?",
+      "Was ist mit Sommerfest und Weihnachtsfeier? Finden die statt?",
+      "Mal kurz: Gibt's dieses Jahr irgendwelche Feierlichkeiten im Team?"
+    ]
+  },
+  "1fc8a4eb3a64": {
+    "frage": "Wer ist Ansprechpartner für Fragen zur Abrechnung?",
+    "varianten": [
+      "Hey, wer kriegt man bei Fragen zur Gehaltsabrechnung ans Band?",
+      "Wo muss ich hin, wenn ich was zur Abrechnung wissen will?",
+      "Wer kümmert sich bei dir um die Abrechnungsfragen?",
+      "Ich hab 'ne Frage zur Abrechnung, an wen kann ich mich wenden?",
+      "Wer ist der Richtige, wenn's um die Abrechnung knallt?"
+    ]
   }
 }

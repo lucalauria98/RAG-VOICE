@@ -38,6 +38,11 @@ Unabhängig davon: Nutzer legt allgemeinen Eintrag „Wann kann ich nach Hause g
 - Streaming zeigt kurz die ursprüngliche Quellennummer, die fertige Antwort dann [1]
 - `docs/boss.md`, `docs/boss_varianten.json`: Nutzer-Einträge (Sonntag, Samstag) – nicht angefasst, nicht committet. Offene Frage des Nutzers „wann kann ich freitags nachhause gehen ?“ liegt in `data/offene_fragen.jsonl`
 
+# Wissensbasis (2026-12-07)
+- `docs/boss.md`: 106 Beispiel-Einträge angehängt (Arbeitszeit, Urlaub/Krank, Homeoffice/Büro, Kunden, Angebote/Rechnungen/Spesen, IT/Datenschutz, Meetings, Personal, Sicherheit). Deine 20 Einträge unverändert. Alle Zahlen und Regeln darin sind ERFUNDENE Beispielwerte (z. B. 30 Urlaubstage, Weihnachtsgeld, Freigabe ab 5.000 €) – Nutzer muss sie prüfen und anpassen. Rückgängig: Commit „Wissensbasis: 106 Beispiel-Einträge“ revertieren.
+- Eingelesen (126 Einträge, 756 Vektoren). Freitag-Frage wird jetzt über den allgemeinen Eintrag „Wann kann ich Feierabend machen?“ beantwortet. Beim Test landeten „Mars“ und „Mitarbeiter“ in `data/offene_fragen.jsonl`.
+- Bekannt: „Wie rechne ich Reisekosten ab?“ trifft den Reisekosten-Eintrag statt „Wie reiche ich Spesen ein?“.
+
 # Voice: Beobachtungen aus dem ersten Browser-Test (2026-12-07)
 - Ursache „nichts zu hören“: `MISTRAL_VOICE_ID` war der Dateiname der Hörprobe → behoben (Auflösung Name/ID/Dateiname).
 - Frage „Wann kann ich am Freitag Feierabend machen?“ → „nichts hinterlegt“: bekannte Datenlücke (nur Sonntag/Samstag/Dienstag in `boss.md`), Nutzer ergänzt allgemeinen Eintrag.
@@ -45,4 +50,4 @@ Unabhängig davon: Nutzer legt allgemeinen Eintrag „Wann kann ich nach Hause g
 - „Letztes Wort fehlt manchmal“: nicht in der TTS (Streaming vollständig, per Rücktranskription geprüft) und nicht in der Pipeline bis zum Ausgabe-Transport (`test_pipeline.py` vergleicht Gesprochen/Soll). Verdacht: Barge-in durch Echo oder Transport/Browser. Die Log-Zeile „Barge-in: …“ zeigt, ob es das ist. Mit Kopfhörern testen.
 
 # Letzte Änderung
-2026-12-07 – voice/rag_bruecke.py (Transkripte zusammenfügen, Barge-in-Log), voice/test_pipeline.py (Rücktranskription), STATUS.md
+2026-12-07 – docs/boss.md, docs/boss_varianten.json, STATUS.md – 106 Beispiel-Einträge, eingelesen
