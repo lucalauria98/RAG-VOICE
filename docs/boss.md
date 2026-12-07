@@ -1,3 +1,5 @@
+> Fiktive Beispieldaten für die Demo.
+
 # Frag den Boss – Wissensbasis
 <!-- Format: Jede Frage als "## Überschrift", darunter die Antwort. Ein Eintrag = ein Chunk. -->
 

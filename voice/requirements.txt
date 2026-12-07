@@ -1,7 +1,7 @@
-# Abhängigkeiten nur für den Voice Agent (nicht in die Haupt-requirements.txt).
-# Versionen werden in Phase 1/2 festgelegt, sobald die Pipecat-API geprüft ist.
-httpx
-python-dotenv
+# Abhängigkeiten nur für den Voice Agent (nicht in die Haupt-requirements.txt). Nur direkte Pakete.
+httpx==0.28.1
+python-dotenv==1.2.4
+mistralai==3.11.0  # direkt genutzt in voice_agent.py und stimmproben.py
 pipecat-ai[mistral,silero,webrtc,runner]==1.18.0
-numpy  # nur voice/test_pipeline.py
+numpy==2.5.4  # nur voice/test_pipeline.py
 # Phase 3: twilio, fastapi, uvicorn

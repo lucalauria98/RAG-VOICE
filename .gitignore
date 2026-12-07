@@ -33,3 +33,6 @@ voice/stimme.wav
 # Voice Agent: Stimmproben
 voice/stimmproben/
 voice/notfall_*.pcm
+
+# Projektgedächtnis lokal (Übergabe zwischen Sitzungen)
+STATUS.md

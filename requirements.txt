@@ -1,14 +1,15 @@
-ollama
-chromadb
-fastapi
-uvicorn
-numpy
+ollama==0.6.3
+chromadb==1.5.9
+fastapi==0.165.1
+uvicorn==0.54.0
+pydantic==2.14.2
+numpy==2.5.4
 # Pipeline als Graph (Folgefrage → Suche → Ranking → Entscheidung → Antwort)
-langgraph
+langgraph==1.2.25
 # Venice, OpenAI, OpenRouter, Mistral, Groq, LM Studio … (OpenAI-kompatible APIs)
-openai
+openai==3.63.0
 # Dokumente: PDF lesen und in Abschnitte zerlegen
-pypdf
-langchain-text-splitters
+pypdf==7.2.0
+langchain-text-splitters==1.2.0
 # Lokaler Cross-Encoder zum Reranking (ONNX, kein PyTorch nötig)
-fastembed
+fastembed==0.9.1

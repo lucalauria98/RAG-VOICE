@@ -1,0 +1,18 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Abhängigkeiten (nur was die LLM-freien Tests brauchen)
+        run: pip install httpx==0.28.1
+      - name: Syntaxprüfung
+        run: python -m compileall -q *.py voice tests
+      - name: Textfunktionen der RagBruecke (ohne Server, ohne LLM)
+        run: python -m voice.test_bruecke --ohne-server

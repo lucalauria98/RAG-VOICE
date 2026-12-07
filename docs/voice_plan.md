@@ -1,7 +1,7 @@
 # Bauplan: Voice Agent für „Frag den Boss“
 
 > Planung: Opus · Umsetzung: Sonnet (Claude Code) · Stand: 2026-12-07
-> Ziel: Arbeitsprobe für eine Bewerbung bei einem KI-Automatisierungsunternehmen. Ein Telefon- bzw. Browser-Agent beantwortet Fragen per Sprache aus dem bestehenden RAG, mit der Stimme des Nutzers.
+> Ziel: Demo eines Voice Agents. Ein Telefon- bzw. Browser-Agent beantwortet Fragen per Sprache aus dem bestehenden RAG, mit der Stimme des Nutzers.
 
 ## Regeln für Sonnet (Tokens sparen)
 1. Zu Beginn nur `AGENTS.md`, `STATUS.md` und diese Datei lesen. Andere Dateien nur gezielt (grep/Ausschnitte), keine Komplettscans.
@@ -222,7 +222,7 @@ Text und Quellen kommen über **den Ereignis-Bus im RAG-Server** in den Chat, **
 | Zombie-Prozess auf 7860 | PID-Datei, `trap` im Start-Skript, `/start` prüft den Port vorher |
 | SSE verliert Ereignisse bei Tab-Wechsel | Queue pro Sitzung hält die letzten 50 Ereignisse; `EventSource` verbindet automatisch neu |
 | Fremde Webseite missbraucht localhost-API | Origin-Prüfung und `X-Voice-Token` |
-| Umfang frisst die Zeit für die Bewerbung | Reihenfolge so, dass nach 2b.3 und 2b.5 ein vorzeigbarer Stand existiert; 2b.6 ist optional |
+| Umfang frisst die Zeit für die Demo | Reihenfolge so, dass nach 2b.3 und 2b.5 ein vorzeigbarer Stand existiert; 2b.6 ist optional |
 
 #### Reihenfolge und Aufwand (Sonnet-Sitzungen)
 2b.0 (0,5 h) → 2b.1 (1 h) → 2b.2 (2–3 h, das größte Risiko) → 2b.3 (1–2 h) → 2b.4 (2 h) → 2b.5 (3–4 h) → 2b.6 (2 h) → 2b.7 (1 h). **Summe etwa 12–16 h.**
@@ -239,12 +239,12 @@ Text und Quellen kommen über **den Ereignis-Bus im RAG-Server** in den Chat, **
 - *(Freigabe)* Voice-Persona: optionales Feld `kanal: "telefon"` in `/api/chat`, damit `boss_core` kurze, sprechbare Sätze erzeugt. Danach Prüfstand `tests/pruefstand_antworten.py` laufen lassen.
 - Ja/Nein-Rückfragen (`wartet_auf_ja_nein`) per Sprache beantwortbar machen
 - `voice/README.md`: Architekturdiagramm, Latenztabelle, Kosten pro Minute, Datenschutz (EU-Stack, keine Aufzeichnung, KI-Hinweis; Twilio = USA, für den Produktivbetrieb ein deutscher SIP-Anbieter)
-- README-Abschnitt **„Warum dieser Stack?“** (Bewerbungsstory, vom Nutzer gewünscht):
+- README-Abschnitt **„Warum dieser Stack?“** (Begründung der Technikwahl, vom Nutzer gewünscht):
   - EU-Stack mit einem Anbieter (Mistral: STT, LLM, TTS), DSGVO-tauglich, TTS etwa ein Sechstel des Preises von ElevenLabs. Genau das Argument für deutsche Mittelständler.
   - TTS ist austauschbar: „ElevenLabs als Premium-Option per Konfiguration“. Dafür die TTS hinter eine schmale Schnittstelle legen und den Anbieter per `.env` (`TTS_ANBIETER=mistral|elevenlabs`) wählen.
   - Ehrlich bleiben: In unabhängigen Ranglisten liegt ElevenLabs bei der Klangqualität vorn, Mistral bei Preis und Datenschutz.
 
-### Phase 5 – Bewerbungspaket (Nutzer)
+### Phase 5 – Demo-Paket (Nutzer)
 - 15 gute Einträge in `docs/boss.md` (Inhalt nur vom Nutzer)
 - 2-Minuten-Video: Anruf und Browser-Ansicht, Info-Ansicht des RAG daneben
 - GitHub-README oben mit Video-Link
