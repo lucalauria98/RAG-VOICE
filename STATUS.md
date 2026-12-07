@@ -2,7 +2,7 @@
 - Funktioniert: Start per Doppelklick über `Frag den Boss.command`. Weboberfläche, LangGraph-Pipeline, hybride Suche, Reranking lokal/LLM, alle Anbieter, inkrementelles Einlesen. Ollama mit `bge-m3` und `gemma3:12b` läuft beim Nutzer.
 - Behoben (Screenshot-Fehlerbild): Folgefragen wie „Und am samstag ?“ werden umgeschrieben. Sonntag-Regel wird nicht mehr auf Samstag übertragen. Quellen werden fortlaufend ab [1] nummeriert.
 - Voice Agent: Phase 0 (Gerüst) und Phase 1 (RagBruecke) fertig und committet. `voice/rag_bruecke.py`: Textbereinigung (`[n]`, Markdown), Satztrennung, Puffern bis `fertig`, Fehler/Timeout 20 s → „Da ist gerade etwas schiefgelaufen …“, Pipecat-`RagBruecke` (Füllsatz nach 700 ms, Barge-in bricht Anfrage ab, `DELETE` beim Aufräumen). `.venv/bin/python -m voice.test_bruecke` besteht gegen den echten Server (5 Fragen, ~1–3 s warm). Pipecat 1.18.0 in `.venv` installiert, in `voice/requirements.txt` eingetragen. Plan: `docs/voice_plan.md`
-- Voice Phase 2 begonnen, blockiert: Mistral antwortet auf TTS mit 402 `billing_no_api_budget_configured` (Konto ohne API-Budget). Fertig: `voice/stimmproben.py` (listet Stimmen, nur deutsche, bricht bei 402/429 ab), Pipecat-Extras `mistral,silero,webrtc` installiert (fertige `MistralSTTService`/`MistralTTSService` vorhanden). Gefunden: von 66 Stimmen ist nur „Heidi“ (`01a0f318-4ae8-7446-a3e4-45aa092940b2`) als `de` markiert.
+- Voice Phase 2 umgesetzt, aber noch nicht im Browser gehört: `voice/voice_agent.py` (Pipecat-Runner, SmallWebRTC, Silero-VAD via `VADProcessor`, `MistralSTTService`, `RagBruecke`, `MistralTTSService`; Begrüßung mit KI-Hinweis, Aufwärmen, Barge-in in `RagBruecke`, Zeitlog, `FehlerWaechter` für 402/429 → `notfall_*.pcm` + `EndFrame`, `STIMME_KLONEN` reserviert). `voice/test_pipeline.py` besteht mit echten Diensten (Frage gesprochen → Transkript korrekt → 9 s Antwort-Audio). Ungeprüft: echter Browser-Lauf, Barge-in, Zeitlog-Zeile (braucht Ausgabe-Transport), 402/429-Pfad (Erkennung per Textsuche im `ErrorFrame`). Stimmproben (66 WAVs, Modell `voxtral-mini-tts-3`; `-2603` kennt „Heidi“ nicht) liegen in `voice/stimmproben/`.
 - In Arbeit: nichts. RAG-Thema „Freitag“ wartet auf Entscheidung des Nutzers (s. u.)
 
 # Woran gerade gearbeitet wird
@@ -13,7 +13,7 @@ Nutzer fragt „wann kann ich freitags nachhause gehen ?“ → „nichts hinter
 Prüfstand `tests/pruefstand_antworten.py`: Fälle 3a, 5, 5b als „(bekannt)“ markiert.
 
 # Exakter nächster Schritt
-Voice Phase 2: Nutzer richtet in der Mistral-Konsole Abrechnung/API-Budget ein. Dann `.venv/bin/python -m voice.stimmproben` (WAVs in `voice/stimmproben/`), Nutzer wählt, `MISTRAL_VOICE_ID` in `voice/.env`. Danach Pipeline in `voice/voice_agent.py` bauen: SmallWebRTC → Silero-VAD → `MistralSTTService` → `RagBruecke` → `MistralTTSService` (24 kHz PCM), Barge-in, Begrüßung mit KI-Hinweis, Aufwärmen mit Dummy-Frage an `/api/chat`, Log pro Antwort (STT-Ende → fertig → erster Ton, ms), bei 402/429 gespeicherten Satz abspielen und beenden, `STIMME_KLONEN=false` in `.env.example` (Klonen später über `ref_audio`). In `RagBruecke` Sätze mit `LLMFullResponseStartFrame`/`EndFrame` einrahmen, sonst hält die TTS-Aggregation den letzten Satz evtl. zurück.
+Voice Phase 2 abschließen: Nutzer hört `voice/stimmproben/`, trägt `MISTRAL_VOICE_ID` in `voice/.env` ein und testet im Browser (Anleitung in `voice/README.md`). Bei Fehlern Log lesen, `Zeiten (ms)`-Zeile prüfen, Barge-in testen. Danach Phase 3 (Twilio). Hinweise: `PipelineTask` ist in Pipecat 1.18 als deprecated markiert (`PipelineWorker`), läuft aber.
 
 RAG (unabhängig):
 Nutzer entscheiden lassen:
@@ -39,4 +39,4 @@ Unabhängig davon: Nutzer legt allgemeinen Eintrag „Wann kann ich nach Hause g
 - `docs/boss.md`, `docs/boss_varianten.json`: Nutzer-Einträge (Sonntag, Samstag) – nicht angefasst, nicht committet. Offene Frage des Nutzers „wann kann ich freitags nachhause gehen ?“ liegt in `data/offene_fragen.jsonl`
 
 # Letzte Änderung
-2026-12-07 – voice/stimmproben.py, .gitignore (`.venv/` doppelt entfernt, `voice/stimmproben/`), STATUS.md – Phase 2 Teil 1, wegen 402 angehalten
+2026-12-07 – voice/voice_agent.py, rag_bruecke.py (Barge-in, Zeiten, Satz-Rahmenframes, Transkript ohne `finalized`), stimmproben.py (Modell tts-3), test_pipeline.py, requirements, README, .gitignore, STATUS.md – Phase 2

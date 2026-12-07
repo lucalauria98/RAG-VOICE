@@ -32,3 +32,4 @@ voice/stimme.wav
 
 # Voice Agent: Stimmproben
 voice/stimmproben/
+voice/notfall_*.pcm

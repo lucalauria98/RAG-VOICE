@@ -15,7 +15,7 @@ from mistralai.client import Mistral
 ORDNER = os.path.join(os.path.dirname(__file__), "stimmproben")
 TESTSATZ = ("Hallo, hier ist der digitale Assistent. Das Team-Meeting ist montags um 9:30 Uhr, "
             "und Rabatte bis 5 Prozent darfst du selbst geben.")
-MODELL = "voxtral-mini-tts-2603"
+STANDARD_MODELL = "voxtral-mini-tts-3"  # -2603 kennt Stimmen wie Heidi nicht
 
 
 async def stimmen_laden(client: Mistral) -> list:
@@ -35,6 +35,7 @@ def dateiname(stimme) -> str:
 
 async def main() -> None:
     load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+    modell = os.getenv("MISTRAL_TTS_MODELL", STANDARD_MODELL)
     key = os.getenv("MISTRAL_API_KEY")
     if not key:
         raise SystemExit("MISTRAL_API_KEY fehlt in voice/.env")
@@ -52,7 +53,7 @@ async def main() -> None:
         info = f"{s.name}  id={s.id}  sprachen={','.join(s.languages or []) or '-'}  geschlecht={s.gender or '-'}"
         try:
             r = await client.audio.speech.complete_async(
-                input=TESTSATZ, model=MODELL, voice_id=s.id, response_format="wav", stream=False)
+                input=TESTSATZ, model=modell, voice_id=s.id, response_format="wav", stream=False)
             pfad = os.path.join(ORDNER, dateiname(s) + ".wav")
             with open(pfad, "wb") as f:
                 f.write(base64.b64decode(r.audio_data))

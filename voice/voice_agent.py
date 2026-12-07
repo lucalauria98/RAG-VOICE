@@ -1,41 +1,178 @@
-"""Voice Agent für „Frag den Boss“ – Gerüst (Phase 0).
+"""Voice Agent für „Frag den Boss“ – Browser-Sprachtest (Phase 2).
 
-Läuft als eigener Prozess und spricht über HTTP mit dem RAG-Server.
-Start: .venv/bin/python -m voice.voice_agent --help
+Läuft als eigener Prozess und spricht über HTTP mit dem RAG-Server (der muss laufen).
+Pipeline: SmallWebRTC → Silero-VAD → Mistral STT → RagBruecke → Mistral TTS → Browser.
+
+Start:   .venv/bin/python -m voice.voice_agent      (dann http://localhost:7860 öffnen)
+Hilfe:   .venv/bin/python -m voice.voice_agent --help
 """
+from __future__ import annotations
+
 import argparse
+import asyncio
+import base64
 import os
+import struct
+import sys
+import uuid
+
+from dotenv import load_dotenv
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(HIER, ".env"))
 
 STANDARD_RAG_URL = "http://127.0.0.1:8000"
+STANDARD_TTS_MODELL = "voxtral-mini-tts-3"  # -2603 kennt Stimmen wie „Heidi“ nicht
+GRUSS = "Hallo, hier ist der digitale Assistent. Ich bin eine KI. Was möchtest du wissen?"
+NOTFALL_SATZ = "Entschuldigung, ich bin gerade nicht erreichbar. Bitte versuche es später noch einmal."
+AUFWAERMFRAGE = "Wie schnell muss ich auf Kundenmails antworten?"
+LIMIT_CODES = ("402", "429")  # Mistral: kein Budget / zu viele Anfragen
 
 
-def lade_env() -> None:
-    """Liest voice/.env, falls python-dotenv installiert ist."""
+def env_an(name: str) -> bool:
+    return os.getenv(name, "false").strip().lower() in ("1", "true", "ja", "yes")
+
+
+# ---------- Notfallsatz (vorab gespeichert, damit er auch ohne TTS-Zugang klingt) ----------
+
+def notfall_pfad(stimme: str) -> str:
+    return os.path.join(HIER, f"notfall_{stimme[:8]}.pcm")  # int16, 24 kHz, mono (nicht im Git)
+
+
+async def notfall_sichern(api_key: str, stimme: str, modell: str) -> str | None:
+    """Erzeugt den Notfallsatz einmalig. Bei Fehler (z. B. 402) bleibt er aus, der Agent läuft trotzdem."""
+    pfad = notfall_pfad(stimme)
+    if os.path.exists(pfad):
+        return pfad
     try:
-        from dotenv import load_dotenv
-    except ImportError:
-        return
-    load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+        from mistralai.client import Mistral
+        r = await Mistral(api_key=api_key).audio.speech.complete_async(
+            input=NOTFALL_SATZ, model=modell, voice_id=stimme, response_format="pcm", stream=False)
+        roh = base64.b64decode(r.audio_data)
+        n = len(roh) // 4
+        with open(pfad, "wb") as f:
+            f.write(struct.pack(f"<{n}h", *(max(-32768, min(32767, int(x * 32767)))
+                                            for x in struct.unpack(f"<{n}f", roh[: n * 4]))))
+        return pfad
+    except Exception as exc:
+        print(f"Hinweis: Notfallsatz nicht erzeugt ({type(exc).__name__})", file=sys.stderr)
+        return None
+
+
+# ---------- Pipeline ----------
+
+def pipeline_bauen(runner_args, rag_url: str):
+    """Importe stehen hier drin, damit `--help` ohne Pipecat-Start schnell bleibt."""
+    from loguru import logger
+    from pipecat.audio.vad.silero import SileroVADAnalyzer
+    from pipecat.frames.frames import EndFrame, ErrorFrame, OutputAudioRawFrame, TTSSpeakFrame
+    from pipecat.pipeline.pipeline import Pipeline
+    from pipecat.pipeline.task import PipelineParams, PipelineTask
+    from pipecat.processors.audio.vad_processor import VADProcessor
+    from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
+    from pipecat.runner.utils import create_transport
+    from pipecat.services.mistral.stt import MistralSTTService
+    from pipecat.services.mistral.tts import MistralTTSService
+    from pipecat.transports.base_transport import TransportParams
+
+    from voice.rag_bruecke import RagBruecke, antwort_holen, sitzung_beenden
+
+    api_key = os.getenv("MISTRAL_API_KEY", "")
+    stimme = os.getenv("MISTRAL_VOICE_ID", "")
+    modell = os.getenv("MISTRAL_TTS_MODELL", STANDARD_TTS_MODELL)
+    if not api_key:
+        raise SystemExit("MISTRAL_API_KEY fehlt in voice/.env")
+    if env_an("STIMME_KLONEN"):
+        raise SystemExit("STIMME_KLONEN=true ist noch nicht umgesetzt (kommt später, über `ref_audio`).")
+    if not stimme:
+        raise SystemExit("MISTRAL_VOICE_ID fehlt in voice/.env – erst `python -m voice.stimmproben` hören und wählen.")
+
+    anruf_id = f"voice-{uuid.uuid4().hex[:8]}"
+
+    class FehlerWaechter(FrameProcessor):
+        """Sieht alle Fehler von STT/TTS (laufen upstream). Bei 402/429: Notfallsatz, dann sauberes Ende."""
+
+        def __init__(self):
+            super().__init__()
+            self.task: PipelineTask | None = None
+            self._ausgeloest = False
+
+        async def process_frame(self, frame, direction):
+            await super().process_frame(frame, direction)
+            if isinstance(frame, ErrorFrame) and not self._ausgeloest and any(c in str(frame.error) for c in LIMIT_CODES):
+                self._ausgeloest = True
+                logger.error("Mistral meldet Limit/Budget (402/429) – spiele Notfallsatz und beende.")
+                asyncio.create_task(self._notfall())
+            await self.push_frame(frame, direction)
+
+        async def _notfall(self):
+            pfad = notfall_pfad(stimme)
+            frames = []
+            if os.path.exists(pfad):
+                frames.append(OutputAudioRawFrame(open(pfad, "rb").read(), 24000, 1))
+            await self.task.queue_frames(frames + [EndFrame()])
+
+    async def aufwaermen():
+        """Dummy-Frage: lädt Modell und Reranker im RAG vor, damit der erste Anruf nicht ins Timeout läuft."""
+        import httpx
+        async with httpx.AsyncClient() as c:
+            try:
+                await antwort_holen(c, rag_url, f"aufwaermen-{anruf_id}", AUFWAERMFRAGE, timeout=90)
+                logger.info("RAG aufgewärmt.")
+            except Exception as exc:
+                logger.warning(f"Aufwärmen fehlgeschlagen ({exc}) – läuft der RAG-Server?")
+            await sitzung_beenden(c, rag_url, f"aufwaermen-{anruf_id}")
+
+    async def starten():
+        transport = await create_transport(runner_args, {
+            "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True)})
+        waechter = FehlerWaechter()
+        pipeline = Pipeline([
+            transport.input(),
+            waechter,
+            VADProcessor(vad_analyzer=SileroVADAnalyzer()),
+            MistralSTTService(api_key=api_key),
+            RagBruecke(rag_url, anruf_id),
+            MistralTTSService(api_key=api_key, settings=MistralTTSService.Settings(model=modell, voice=stimme)),
+            transport.output(),
+        ])
+        task = PipelineTask(pipeline, params=PipelineParams(enable_metrics=True))
+        waechter.task = task
+
+        @transport.event_handler("on_client_connected")
+        async def _verbunden(_transport, _client):
+            await task.queue_frames([TTSSpeakFrame(GRUSS)])
+
+        @transport.event_handler("on_client_disconnected")
+        async def _getrennt(_transport, _client):
+            await task.cancel()
+
+        asyncio.create_task(aufwaermen())
+        asyncio.create_task(notfall_sichern(api_key, stimme, modell))
+        from pipecat.workers.runner import WorkerRunner
+        runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
+        await runner.add_workers(task)
+        await runner.run()
+
+    return starten()
+
+
+async def bot(runner_args):
+    """Einstieg für den Pipecat-Runner (pro Browser-Verbindung einmal)."""
+    await pipeline_bauen(runner_args, os.getenv("RAG_URL", STANDARD_RAG_URL))
 
 
 def parser_bauen() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
+    return argparse.ArgumentParser(
         prog="python -m voice.voice_agent",
-        description="Voice Agent für „Frag den Boss“ (Gerüst, Phase 0).",
-    )
-    p.add_argument("--transport", choices=["browser", "telefon"], default="browser",
-                   help="browser = SmallWebRTC (Phase 2), telefon = Twilio (Phase 3)")
-    p.add_argument("--rag-url", default=None,
-                   help=f"Adresse des RAG-Servers (Standard: RAG_URL aus .env oder {STANDARD_RAG_URL})")
-    return p
+        description="Voice Agent für „Frag den Boss“. Öffnet einen Test-Server für den Browser "
+                    "(Standard: http://localhost:7860). Der RAG-Server (RAG_URL, Standard "
+                    f"{STANDARD_RAG_URL}) muss laufen. Konfiguration in voice/.env.")
 
 
 def main() -> None:
-    lade_env()
-    args = parser_bauen().parse_args()
-    rag_url = args.rag_url or os.getenv("RAG_URL", STANDARD_RAG_URL)
-    print(f"Voice Agent (Gerüst): transport={args.transport}, rag={rag_url}")
-    print("Noch keine Pipeline – kommt in Phase 1/2.")
+    from pipecat.runner.run import main as runner_main
+    runner_main(parser_bauen())
 
 
 if __name__ == "__main__":

@@ -2,6 +2,6 @@
 # Versionen werden in Phase 1/2 festgelegt, sobald die Pipecat-API geprüft ist.
 httpx
 python-dotenv
-pipecat-ai==1.18.0
-# Phase 2: Extras ergänzen (silero, webrtc, mistral – gegen Doku prüfen)
+pipecat-ai[mistral,silero,webrtc,runner]==1.18.0
+numpy  # nur voice/test_pipeline.py
 # Phase 3: twilio, fastapi, uvicorn

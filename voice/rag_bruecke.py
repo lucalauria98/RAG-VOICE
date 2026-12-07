@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import time
 from dataclasses import dataclass, field
 
 import httpx
@@ -137,7 +138,11 @@ async def sitzung_beenden(client: httpx.AsyncClient, rag_url: str, sitzung: str)
 # ---------- Pipecat-Baustein ----------
 
 try:
-    from pipecat.frames.frames import Frame, InterruptionFrame, TextFrame, TranscriptionFrame, TTSSpeakFrame
+    from loguru import logger
+    from pipecat.frames.frames import (
+        BotStartedSpeakingFrame, BotStoppedSpeakingFrame, Frame, InterruptionFrame,
+        LLMFullResponseEndFrame, LLMFullResponseStartFrame, TextFrame, TranscriptionFrame,
+        TTSSpeakFrame, VADUserStartedSpeakingFrame, VADUserStoppedSpeakingFrame)
     from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 except ImportError:  # Tests der reinen Funktionen laufen auch ohne Pipecat
     FrameProcessor = None
@@ -145,7 +150,11 @@ except ImportError:  # Tests der reinen Funktionen laufen auch ohne Pipecat
 
 if FrameProcessor is not None:
     class RagBruecke(FrameProcessor):
-        """Finales Transkript → /api/chat → ein TextFrame pro Satz (Füllsatz nach 700 ms)."""
+        """Transkript → /api/chat → ein TextFrame pro Satz (Füllsatz nach 700 ms).
+
+        Wartet das Mikrofon-Ende (VAD) ab, misst pro Antwort die Zeiten und macht Barge-in:
+        spricht der Nutzer, während der Agent redet oder nachschlägt, wird beides abgebrochen.
+        """
 
         def __init__(self, rag_url: str, sitzung: str, timeout: float = TIMEOUT_S, **kwargs):
             super().__init__(**kwargs)
@@ -154,31 +163,67 @@ if FrameProcessor is not None:
             self._timeout = timeout
             self._client = httpx.AsyncClient()
             self._aufgabe: asyncio.Task | None = None
+            self._bot_spricht = False
+            self._t_vad_ende = 0.0
+            self._t_transkript = 0.0
+            self._t_fertig = 0.0
+            self._mit_fuellsatz = False
+            self._ton_offen = False
 
         async def process_frame(self, frame: Frame, direction: FrameDirection):
             await super().process_frame(frame, direction)
-            if isinstance(frame, InterruptionFrame):  # Barge-in: laufende Anfrage verwerfen
+            if isinstance(frame, BotStartedSpeakingFrame):
+                self._bot_spricht = True
+                if self._ton_offen and direction == FrameDirection.UPSTREAM:
+                    self._ton_offen = False
+                    self._zeiten_loggen()
+            elif isinstance(frame, BotStoppedSpeakingFrame):
+                self._bot_spricht = False
+            elif isinstance(frame, VADUserStartedSpeakingFrame):
+                if self._bot_spricht or (self._aufgabe and not self._aufgabe.done()):
+                    await self._abbrechen()
+                    await self.broadcast_interruption()  # Barge-in: Ton stoppen
+            elif isinstance(frame, VADUserStoppedSpeakingFrame):
+                self._t_vad_ende = time.perf_counter()
+            elif isinstance(frame, InterruptionFrame):
                 await self._abbrechen()
-                await self.push_frame(frame, direction)
-            elif isinstance(frame, TranscriptionFrame) and frame.finalized and frame.text.strip():
+            elif type(frame) is TranscriptionFrame and frame.text.strip():  # Mistral setzt `finalized` nicht
                 await self._abbrechen()
+                self._t_transkript = time.perf_counter()
                 self._aufgabe = self.create_task(self._beantworten(frame.text.strip()))
-            else:
-                await self.push_frame(frame, direction)
+                return
+            await self.push_frame(frame, direction)
 
         async def _beantworten(self, text: str):
+            logger.info(f"Frage: {text}")
             anfrage = asyncio.ensure_future(sprechtexte(self._client, self._rag_url, self._sitzung, text, self._timeout))
             fertig, _ = await asyncio.wait({anfrage}, timeout=FUELLSATZ_NACH_S)
+            self._mit_fuellsatz = not fertig
             if not fertig:
                 await self.push_frame(TTSSpeakFrame(FUELLSATZ))
             try:
-                for satz in await anfrage:
-                    await self.push_frame(TextFrame(satz))
+                teile = await anfrage
             except asyncio.CancelledError:
                 anfrage.cancel()
                 raise
+            self._t_fertig = time.perf_counter()
+            self._ton_offen = True
+            await self.push_frame(LLMFullResponseStartFrame())
+            for satz in teile:
+                await self.push_frame(TextFrame(satz))
+            await self.push_frame(LLMFullResponseEndFrame())
+
+        def _zeiten_loggen(self):
+            t = time.perf_counter()
+            ms = lambda a, b: f"{(b - a) * 1000:5.0f}" if a and b else "    -"
+            logger.info(
+                "Zeiten (ms) | Sprechende→Transkript {} | Transkript→fertig {} | fertig→erster Ton {} | "
+                "Transkript→erster Ton {} | Füllsatz {}".format(
+                    ms(self._t_vad_ende, self._t_transkript), ms(self._t_transkript, self._t_fertig),
+                    ms(self._t_fertig, t), ms(self._t_transkript, t), "ja" if self._mit_fuellsatz else "nein"))
 
         async def _abbrechen(self):
+            self._ton_offen = False
             if self._aufgabe and not self._aufgabe.done():
                 await self.cancel_task(self._aufgabe)
             self._aufgabe = None
