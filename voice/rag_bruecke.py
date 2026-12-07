@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -19,6 +20,18 @@ FUELLSATZ = "Moment, ich schaue kurz nach."
 FEHLERSATZ = "Da ist gerade etwas schiefgelaufen, versuch es bitte nochmal."
 FUELLSATZ_NACH_S = 0.7
 TIMEOUT_S = 20.0
+
+TOKEN_PFAD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "voice_token")
+
+
+def token_lesen() -> str:
+    """Token des Voice-Dienstes (wird beim Start über die Oberfläche erzeugt). Leer = Direktbetrieb über /api/chat."""
+    try:
+        with open(TOKEN_PFAD, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
 
 # Abkürzungen, nach denen kein Satz endet
 _ABKUERZUNGEN = ("z. B.", "d. h.", "u. a.", "z. T.", "ca.", "bzw.", "usw.", "ggf.", "evtl.", "Nr.", "inkl.", "max.", "min.")
@@ -75,14 +88,20 @@ class RagAntwort:
 
 
 async def antwort_holen(client: httpx.AsyncClient, rag_url: str, sitzung: str, text: str,
-                        timeout: float = TIMEOUT_S) -> RagAntwort:
+                        timeout: float = TIMEOUT_S, kanal: str = "browser") -> RagAntwort:
     """Fragt den RAG und gibt erst die fertige Antwort zurück.
 
     Tokens werden nur gepuffert, `token_reset` leert den Puffer. Gesprochen wird
     ausschließlich der Text aus dem `fertig`-Ereignis, denn Gesprochenes lässt sich nicht zurücknehmen.
     """
+    token = token_lesen()  # mit Token: /api/voice/frage (Ereignis-Bus für die Oberfläche), sonst /api/chat
+
     async def lauf() -> RagAntwort:
-        async with client.stream("POST", f"{rag_url}/api/chat", json={"sitzung": sitzung, "text": text},
+        if token:
+            ziel, kopf, daten = f"{rag_url}/api/voice/frage", {"X-Voice-Token": token}, {"sitzung": sitzung, "text": text, "kanal": kanal}
+        else:
+            ziel, kopf, daten = f"{rag_url}/api/chat", {}, {"sitzung": sitzung, "text": text}
+        async with client.stream("POST", ziel, json=daten, headers=kopf,
                                  timeout=httpx.Timeout(timeout, connect=5.0)) as r:
             if r.status_code != 200:
                 raise BrueckenFehler(f"HTTP {r.status_code}")
@@ -138,8 +157,24 @@ async def sprechtexte(client: httpx.AsyncClient, rag_url: str, sitzung: str, tex
 
 
 async def sitzung_beenden(client: httpx.AsyncClient, rag_url: str, sitzung: str) -> None:
+    token = token_lesen()
     try:
-        await client.delete(f"{rag_url}/api/chat/{sitzung}", timeout=5.0)
+        if token:
+            await client.delete(f"{rag_url}/api/voice/sitzung/{sitzung}", headers={"X-Voice-Token": token}, timeout=5.0)
+        else:
+            await client.delete(f"{rag_url}/api/chat/{sitzung}", timeout=5.0)
+    except httpx.HTTPError:
+        pass
+
+
+async def ereignis_melden(client: httpx.AsyncClient, rag_url: str, sitzung: str, typ: str, **daten) -> None:
+    """Meldet `gesprochen`, `barge_in`, `verbunden`, `getrennt` an den Ereignis-Bus. Fehler bleiben still (Gespräch geht vor)."""
+    token = token_lesen()
+    if not token:
+        return
+    try:
+        await client.post(f"{rag_url}/api/voice/ereignis", json={"sitzung": sitzung, "typ": typ, **daten},
+                          headers={"X-Voice-Token": token}, timeout=3.0)
     except httpx.HTTPError:
         pass
 
@@ -174,6 +209,11 @@ if FrameProcessor is not None:
             self._fuellsatz = cfg.get("saetze", {}).get("fuellsatz", FUELLSATZ)
             self._fehlersatz = cfg.get("saetze", {}).get("fehler", FEHLERSATZ)
             self._fuellsatz_nach_s = float(cfg.get("fuellsatz_nach_s", FUELLSATZ_NACH_S))
+            self._barge_in = bool(cfg.get("barge_in", True))
+            self._barge_min_s = float(cfg.get("barge_in_min_s", 0.0))
+            self._user_spricht = False
+            self._barge_timer = None
+            self._meldungen: set = set()
             self._client = httpx.AsyncClient()
             self._aufgabe: asyncio.Task | None = None
             self._bot_spricht = False
@@ -195,11 +235,16 @@ if FrameProcessor is not None:
             elif isinstance(frame, BotStoppedSpeakingFrame):
                 self._bot_spricht = False
             elif isinstance(frame, VADUserStartedSpeakingFrame):
-                if self._bot_spricht or (self._aufgabe and not self._aufgabe.done()):
-                    logger.info(f"Barge-in: Nutzer spricht (Bot spricht: {self._bot_spricht}) – Ausgabe wird abgebrochen")
-                    await self._abbrechen()
-                    await self.broadcast_interruption()  # Barge-in: Ton stoppen
+                self._user_spricht = True
+                if self._barge_in and self._arbeitet():
+                    if self._barge_min_s > 0:  # erst nach Mindestdauer unterbrechen (gegen Echo und Husten)
+                        await self._timer_stoppen()
+                        self._barge_timer = self.create_task(self._barge_nach_wartezeit())
+                    else:
+                        await self._barge_in_ausfuehren()
             elif isinstance(frame, VADUserStoppedSpeakingFrame):
+                self._user_spricht = False
+                await self._timer_stoppen()
                 self._t_vad_ende = time.perf_counter()
             elif isinstance(frame, InterruptionFrame):
                 await self._abbrechen()
@@ -216,6 +261,31 @@ if FrameProcessor is not None:
                 return
             await self.push_frame(frame, direction)
 
+        def _arbeitet(self) -> bool:
+            return self._bot_spricht or bool(self._aufgabe and not self._aufgabe.done())
+
+        async def _timer_stoppen(self):
+            if self._barge_timer:
+                await self.cancel_task(self._barge_timer)
+                self._barge_timer = None
+
+        async def _barge_nach_wartezeit(self):
+            await asyncio.sleep(self._barge_min_s)
+            if self._user_spricht and self._arbeitet():
+                await self._barge_in_ausfuehren()
+
+        async def _barge_in_ausfuehren(self):
+            logger.info(f"Barge-in: Nutzer spricht (Bot spricht: {self._bot_spricht}) – Ausgabe wird abgebrochen")
+            self.melden("barge_in")
+            await self._abbrechen()
+            await self.broadcast_interruption()  # Barge-in: Ton stoppen
+
+        def melden(self, typ: str, **daten):
+            """Ereignis an den Bus, ohne das Gespräch aufzuhalten."""
+            t = asyncio.ensure_future(ereignis_melden(self._client, self._rag_url, self._sitzung, typ, **daten))
+            self._meldungen.add(t)
+            t.add_done_callback(self._meldungen.discard)
+
         async def _beantworten(self, text: str):
             logger.info(f"Frage: {text}")
             anfrage = asyncio.ensure_future(sprechtexte(self._client, self._rag_url, self._sitzung, text, self._timeout, self._fehlersatz))
@@ -231,6 +301,7 @@ if FrameProcessor is not None:
             self._t_fertig = time.perf_counter()
             self._ton_offen = True
             self._ausgabe_laeuft = True
+            self.melden("gesprochen", text=" ".join(teile))
             await self.push_frame(LLMFullResponseStartFrame())
             for satz in teile:
                 await self.push_frame(TextFrame(satz))

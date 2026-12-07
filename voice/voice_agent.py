@@ -13,6 +13,7 @@ import asyncio
 import base64
 import hashlib
 import os
+import re
 import struct
 import sys
 import uuid
@@ -96,14 +97,16 @@ def pipeline_bauen(runner_args, rag_url: str):
     from pipecat.runner.utils import create_transport
     from pipecat.transports.base_transport import TransportParams
 
-    from voice.rag_bruecke import RagBruecke, antwort_holen, sitzung_beenden
+    from voice.rag_bruecke import RagBruecke, antwort_holen, ereignis_melden, sitzung_beenden
 
     cfg = sprachdienste.konfig()  # pro Verbindung neu gelesen: Änderungen gelten ab dem nächsten Gespräch
     sprachdienste.pruefen(cfg)
     api_key, stimme = cfg["api_key"], cfg["stimme"]
     modell, saetze = cfg["tts_modell"], cfg["saetze"]
 
-    anruf_id = f"voice-{uuid.uuid4().hex[:8]}"
+    gewuenscht = (runner_args.body or {}).get("sitzung", "") if isinstance(runner_args.body, dict) else ""
+    # Die Oberfläche nennt ihre Sitzungs-ID, damit sie die Ereignisse dieses Gesprächs abonnieren kann
+    anruf_id = gewuenscht if re.fullmatch(r"[A-Za-z0-9_-]{4,64}", str(gewuenscht)) else f"voice-{uuid.uuid4().hex[:8]}"
 
     class FehlerWaechter(FrameProcessor):
         """Sieht alle Fehler von STT/TTS (laufen upstream). Bei 402/429: Notfallsatz, dann sauberes Ende."""
@@ -157,12 +160,19 @@ def pipeline_bauen(runner_args, rag_url: str):
         task = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
         waechter.task = task
 
+        async def melden(typ: str):
+            import httpx
+            async with httpx.AsyncClient() as c:
+                await ereignis_melden(c, rag_url, anruf_id, typ)
+
         @transport.event_handler("on_client_connected")
         async def _verbunden(_transport, _client):
+            await melden("verbunden")
             await task.queue_frames([TTSSpeakFrame(saetze["begruessung"])])
 
         @transport.event_handler("on_client_disconnected")
         async def _getrennt(_transport, _client):
+            await melden("getrennt")
             await task.cancel()
 
         asyncio.create_task(aufwaermen())

@@ -7,19 +7,25 @@ Schreibende Endpunkte lehnen fremde `Origin`-/`Host`-Header ab, damit keine frem
 import asyncio
 import base64
 import hashlib
+import hmac
+import json
 import os
 import secrets
 import signal
 import subprocess
 import sys
+import threading
 import time
+from collections import deque
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 import einstellungen
 from config import DATA, ROOT
+from graph import Session
 
 router = APIRouter(prefix="/api/voice")
 
@@ -32,6 +38,8 @@ ERLAUBTE_HOSTS = {"localhost:8000", "127.0.0.1:8000"}
 START_FRIST_S = 60
 STIMMEN_CACHE_S = 600
 PROBE_MAX_ZEICHEN = 300
+BUS_HISTORIE = 50  # so viele Ereignisse pro Sitzung bleiben für neu verbundene Zuschauer
+BUS_LEERLAUF_S = 3600  # Sitzungen ohne Ereignis und Zuschauer werden danach vergessen
 
 _start_zeit = 0.0
 _letzter_fehler = ""
@@ -235,3 +243,140 @@ async def offer(request: Request) -> Response:
 @router.patch("/offer", dependencies=[Depends(nur_lokal)])
 async def offer_ice(request: Request) -> Response:
     return await _durchreichen(request, "PATCH")
+
+
+# ---------- Dienst → Server: Token, Fragen, Ereignisse ----------
+
+def token_pruefen(x_voice_token: str | None = Header(default=None)) -> None:
+    """Nur der Voice-Dienst kennt das Token (data/voice_token, beim Start erzeugt)."""
+    try:
+        erwartet = TOKEN.read_text().strip()
+    except FileNotFoundError:
+        erwartet = ""
+    if not erwartet or not x_voice_token or not hmac.compare_digest(erwartet, x_voice_token):
+        raise HTTPException(401, "Voice-Token fehlt oder ist falsch.")
+
+
+class Bus:
+    """Ereignisse einer Sitzung: die letzten BUS_HISTORIE für spät Verbundene, dazu eine Warteschlange je Zuschauer."""
+
+    def __init__(self) -> None:
+        self.historie: deque = deque(maxlen=BUS_HISTORIE)
+        self.zuschauer: list[asyncio.Queue] = []
+        self.zaehler = 0
+        self.zuletzt = time.time()
+
+
+_busse: dict[str, Bus] = {}
+_sessions: dict[str, Session] = {}
+
+
+def veroeffentlichen(sitzung: str, ereignis: dict) -> None:
+    """Nur im Event-Loop aufrufen (nicht aus Threads)."""
+    now = time.time()
+    for k in [k for k, b in _busse.items() if now - b.zuletzt > BUS_LEERLAUF_S and not b.zuschauer]:
+        _busse.pop(k, None)
+    bus = _busse.setdefault(sitzung, Bus())
+    bus.zaehler += 1
+    bus.zuletzt = now
+    ev = {"id": bus.zaehler, "sitzung": sitzung, **ereignis}
+    bus.historie.append(ev)
+    for q in bus.zuschauer:
+        q.put_nowait(ev)
+
+
+class FrageIn(BaseModel):
+    sitzung: str
+    text: str
+    kanal: str = "browser"  # browser | telefon
+
+
+@router.post("/frage", dependencies=[Depends(token_pruefen)])
+async def frage(body: FrageIn) -> StreamingResponse:
+    """Wie /api/chat (NDJSON, gleicher Vertrag), zusätzlich geht jedes Ereignis in den Bus der Sitzung."""
+    if not body.text.strip():
+        raise HTTPException(400, "Leere Nachricht.")
+    session = _sessions.setdefault(body.sitzung, Session(body.sitzung))
+    loop = asyncio.get_running_loop()
+    ereignisse: asyncio.Queue = asyncio.Queue()
+    start = time.perf_counter()
+
+    def ein(ev: dict | None) -> None:  # aus dem Arbeits-Thread
+        loop.call_soon_threadsafe(ereignisse.put_nowait, ev)
+
+    def lauf() -> None:
+        try:
+            ergebnis = session.handle(body.text, on_step=lambda st: ein({"typ": "schritt", "t": round(time.perf_counter() - start, 2), **st}))
+            ein({"typ": "fertig", "t": round(time.perf_counter() - start, 2), **ergebnis})
+        except Exception as exc:
+            ein({"typ": "fehler", "meldung": f"{type(exc).__name__}: {exc}"})
+        ein(None)
+
+    async def erzeugen():
+        veroeffentlichen(body.sitzung, {"typ": "frage", "text": body.text.strip(), "kanal": body.kanal})
+        threading.Thread(target=lauf, daemon=True).start()
+        while (ev := await ereignisse.get()) is not None:
+            if not (ev.get("typ") == "schritt" and ev.get("schritt") in ("token", "token_reset")):  # Tokens würden die Historie fluten
+                veroeffentlichen(body.sitzung, ev)
+            yield json.dumps(ev, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(erzeugen(), media_type="application/x-ndjson")
+
+
+class EreignisIn(BaseModel):
+    model_config = {"extra": "allow"}
+    sitzung: str
+    typ: str
+
+
+EREIGNIS_TYPEN = {"gesprochen", "barge_in", "verbunden", "getrennt"}
+
+
+@router.post("/ereignis", dependencies=[Depends(token_pruefen)])
+async def ereignis(body: EreignisIn) -> dict:
+    if body.typ not in EREIGNIS_TYPEN:
+        raise HTTPException(400, f"Unbekannter Ereignistyp „{body.typ}“.")
+    daten = {k: v for k, v in body.model_dump().items() if k not in ("sitzung", "typ")}
+    veroeffentlichen(body.sitzung, {"typ": body.typ, **daten})
+    return {"ok": True}
+
+
+@router.get("/ereignisse")
+async def ereignisse(sitzung: str, request: Request, last_event_id: str | None = Header(default=None)) -> StreamingResponse:
+    """Server-Sent Events. Nach Wiederverbindung (Last-Event-ID) kommen nur noch neuere Ereignisse."""
+    bus = _busse.setdefault(sitzung, Bus())
+    try:
+        ab = int(last_event_id or 0)
+    except ValueError:
+        ab = 0
+    q: asyncio.Queue = asyncio.Queue()
+    for ev in bus.historie:
+        if ev["id"] > ab:
+            q.put_nowait(ev)
+    bus.zuschauer.append(q)
+
+    async def erzeugen():
+        try:
+            while not await request.is_disconnected():
+                try:
+                    ev = await asyncio.wait_for(q.get(), 15)
+                except asyncio.TimeoutError:
+                    yield ": ping\n\n"
+                    continue
+                yield f"id: {ev['id']}\ndata: {json.dumps(ev, ensure_ascii=False)}\n\n"
+        finally:
+            if q in bus.zuschauer:
+                bus.zuschauer.remove(q)
+
+    return StreamingResponse(erzeugen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+@router.delete("/sitzung/{sitzung}", dependencies=[Depends(token_pruefen)])
+async def sitzung_beenden(sitzung: str) -> dict:
+    session = _sessions.pop(sitzung, None)
+    if session:
+        session.reset()
+    bus = _busse.get(sitzung)
+    if bus and not bus.zuschauer:
+        _busse.pop(sitzung, None)
+    return {"ok": True}
