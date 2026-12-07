@@ -13,7 +13,9 @@ Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antworte
 - `boss_core.py` – Prompts, Folgefrage, Umformulieren, Antwort-Stream, offene Fragen
 - `antworten.py`, `chat.py` – Terminal-Werkzeuge
 - `tests/pruefstand_antworten.py` – Prüfstand mit echtem LLM (braucht Ollama): Folgefragen, Antwort-Treue, Quellennummern
-- `ui/` – Oberfläche ohne Framework (`index.html`, `style.css`, `app.js`)
+- `ui/` – Oberfläche ohne Framework (`index.html`, `style.css`, `app.js`, `sprache.js` für den Tab „Sprache“)
+- `voice_steuerung.py` – APIRouter `/api/voice/*`: Start/Stopp des Sprachdienstes, Stimmen, Hörprobe, WebRTC-Proxy, Ereignis-Bus (SSE)
+- `voice/` – Sprachdienst als eigener Prozess (`dienst.py`, Pipecat-Pipeline, `rag_bruecke.py`, `sprachdienste.py`), Details in `voice/README.md`, Plan in `docs/voice_plan.md`
 - `docs/boss.md` – Wissensbasis, `docs/boss_varianten.json` – Varianten-Cache
 - `data/` – Laufzeitdaten, nicht im Git (Chroma, Index, Einstellungen mit API-Keys, Uploads, Reranker-Modelle)
 
@@ -35,6 +37,8 @@ Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antworte
 - 2026-12-06: gemma3:12b wendet Beispiele in Prompts wörtlich an („Quelle Montag, Frage Freitag → zählt nicht“ lässt Freitag-Fragen scheitern). Ohne Wochentag-Beispiel überträgt es dafür Regeln auf falsche Tage. Bei Zielkonflikt gilt: lieber „nichts hinterlegt“ als eine falsche Antwort
 - 2026-12-06: Allgemeine Regeln gehören in einen allgemeinen FAQ-Eintrag. Eine Aussage unter einer tagbezogenen Frage (z. B. „Wann darf ich am Samstag …?“) gilt für das System nur für diesen Tag
 - 2026-12-06: Zitierte Quellen werden vor der Ausgabe fortlaufend ab [1] nummeriert (`renumber`)
+- 2026-12-07: Sprachdienst ist ein eigener Prozess (127.0.0.1:7860), die UI spricht nur mit Port 8000 (Proxy, kein CORS). Text und Quellen laufen über einen Ereignis-Bus im RAG-Server (SSE), nicht über einen WebRTC-Datenkanal. Einstellungen im Abschnitt `stimme`, Mistral-Key über `einstellungen.api_key("mistral")`, `voice/.env` nur Fallback
+- 2026-12-07: Schreibende `/api/voice/*`-Endpunkte prüfen Origin und Host; Dienst→Server braucht `X-Voice-Token`. STATUS.md liegt lokal (nicht im Git)
 
 # Arbeitsregeln für Agenten (jedes Tool)
 1. Zu Sessionbeginn AGENTS.md und STATUS.md lesen, danach in einem Satz bestätigen, wo du einsetzt.

@@ -34,8 +34,29 @@ if ! antwortet "$OLLAMA"; then
   antwortet "$OLLAMA" || echo "Hinweis: Ollama antwortet nicht. Externe Anbieter gehen trotzdem."
 fi
 
-# Browser öffnen, sobald der Server antwortet.
-( for i in {1..90}; do antwortet "$URL" && { open "$URL"; break; }; sleep 1; done ) &
+# Sprachdienst: startet mit, wenn in den Einstellungen „Autostart“ gesetzt ist (Standard). Läuft er schon, passiert nichts.
+SPRACH_AUTOSTART=$(.venv/bin/python -c "import einstellungen as e; print(int(e.load()['stimme']['dienst']['autostart']))" 2>/dev/null)
+
+# Beim Beenden (Fenster schließen, Ctrl+C) auch den Sprachdienst stoppen, sonst bliebe er auf Port 7860 hängen.
+sprachdienst_stoppen() {
+  local pid; pid=$(cat data/voice.pid 2>/dev/null)
+  if [ -n "$pid" ] && ps -p "$pid" -o command= 2>/dev/null | grep -q "voice.dienst"; then
+    kill "$pid" 2>/dev/null
+  fi
+  rm -f data/voice.pid
+}
+trap sprachdienst_stoppen EXIT
+trap 'exit 130' INT TERM HUP
+
+# Browser öffnen, sobald der Server antwortet; danach ggf. den Sprachdienst starten.
+( for i in {1..90}; do
+    if antwortet "$URL"; then
+      [ "${FDB_KEIN_BROWSER:-}" = "1" ] || open "$URL"
+      [ "$SPRACH_AUTOSTART" = "1" ] && curl -s -m 60 -X POST "$URL/api/voice/start" >/dev/null
+      break
+    fi
+    sleep 1
+  done ) &
 
 echo "Frag den Boss startet … (dieses Fenster offen lassen)"
-exec .venv/bin/python server.py
+.venv/bin/python server.py

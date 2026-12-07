@@ -62,7 +62,11 @@ ollama pull bge-m3 && ollama pull gemma3:12b   # nur für den lokalen Betrieb
 python server.py                               # → http://localhost:8000
 ```
 Auf dem Mac reicht danach ein Doppelklick auf `Frag den Boss.command`.
-Voice Agent: siehe [voice/README.md](voice/README.md).
+
+### Sprache
+Im Tab „Sprache“ sprichst du mit dem Boss. Der Sprachdienst startet mit der App (Einstellung `stimme.dienst.autostart`)
+oder per Knopf im Tab. Dafür braucht es einen Mistral-API-Key (Einstellungen oder `MISTRAL_API_KEY`) und eine gewählte Stimme.
+Details, Architektur und Sicherheit: [voice/README.md](voice/README.md).
 
 ## Datenschutz
 
@@ -72,4 +76,4 @@ Voice Agent: siehe [voice/README.md](voice/README.md).
 
 ## Stand
 
-✅ Chat-RAG · ✅ Voice im Browser · 🔧 alles in einer App (in Arbeit) · ⏳ Telefon (geplant)
+✅ Chat-RAG · ✅ Voice im Browser · ✅ alles in einer App (Tab „Sprache“) · ⏳ Telefon (geplant)
