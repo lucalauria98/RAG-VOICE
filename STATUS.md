@@ -1,7 +1,8 @@
-# Stand (2026-12-06)
+# Stand (2026-12-07)
 - Funktioniert: Start per Doppelklick über `Frag den Boss.command`. Weboberfläche, LangGraph-Pipeline, hybride Suche, Reranking lokal/LLM, alle Anbieter, inkrementelles Einlesen. Ollama mit `bge-m3` und `gemma3:12b` läuft beim Nutzer.
 - Behoben (Screenshot-Fehlerbild): Folgefragen wie „Und am samstag ?“ werden umgeschrieben. Sonntag-Regel wird nicht mehr auf Samstag übertragen. Quellen werden fortlaufend ab [1] nummeriert.
-- In Arbeit: nichts – wartet auf Entscheidung des Nutzers (s. u.)
+- Voice Agent: Phase 0 (Gerüst) fertig – `voice/` mit `voice_agent.py`, `rag_bruecke.py` (Platzhalter), `requirements.txt`, `.env.example`, `README.md`; `.venv/bin/python -m voice.voice_agent --help` läuft. Plan: `docs/voice_plan.md`
+- In Arbeit: nichts. RAG-Thema „Freitag“ wartet auf Entscheidung des Nutzers (s. u.)
 
 # Woran gerade gearbeitet wird
 Nutzer fragt „wann kann ich freitags nachhause gehen ?“ → „nichts hinterlegt“. Ursachen:
@@ -11,6 +12,9 @@ Nutzer fragt „wann kann ich freitags nachhause gehen ?“ → „nichts hinter
 Prüfstand `tests/pruefstand_antworten.py`: Fälle 3a, 5, 5b als „(bekannt)“ markiert.
 
 # Exakter nächster Schritt
+Voice: Phase 1 (RagBruecke) in `voice/rag_bruecke.py` + `voice/test_bruecke.py`, laut `docs/voice_plan.md`. Pipecat-API vorher in der Doku prüfen; RAG-Server muss für den Test laufen. Eine Phase pro Sitzung, Pipeline-Code nicht anfassen.
+
+RAG (unabhängig):
 Nutzer entscheiden lassen:
 (a) Eigener Prüfschritt vor dem Antworten: pro Quelle ein kurzer JSON-Aufruf „Gilt diese Quelle für den gefragten Tag/Gruppe/Fall? ja/nein“, nur passende Quellen gehen an `answer_stream`, `CHECK` wird dadurch einfacher. Kostet einen LLM-Aufruf mehr (~1–3 s). Pipeline-Änderung → nur mit Freigabe. Vorher als Prototyp im Scratchpad gegen den Prüfstand testen.
 (b) Größeres Modell testen (Venice oder lokal z. B. gemma3:27b, falls RAM reicht) und Prüfstand laufen lassen.
@@ -33,4 +37,4 @@ Unabhängig davon: Nutzer legt allgemeinen Eintrag „Wann kann ich nach Hause g
 - `docs/boss.md`, `docs/boss_varianten.json`: Nutzer-Einträge (Sonntag, Samstag) – nicht angefasst, nicht committet. Offene Frage des Nutzers „wann kann ich freitags nachhause gehen ?“ liegt in `data/offene_fragen.jsonl`
 
 # Letzte Änderung
-2026-12-06 – boss_core.py (CHECK zurückgesetzt, Kommentar), tests/pruefstand_antworten.py (Fälle 5/5b/5c), AGENTS.md, STATUS.md – Freitag-Frage untersucht, Zielkonflikt dokumentiert
+2026-12-07 – voice/ (neu), .gitignore (`voice/stimme.wav`), STATUS.md – Voice-Plan Phase 0: Gerüst angelegt, `--help` geprüft. Nicht committet (auch `docs/voice_plan.md` ungetrackt).

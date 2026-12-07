@@ -1,0 +1,6 @@
+# Abhängigkeiten nur für den Voice Agent (nicht in die Haupt-requirements.txt).
+# Versionen werden in Phase 1/2 festgelegt, sobald die Pipecat-API geprüft ist.
+httpx
+python-dotenv
+# Phase 2: pipecat-ai[silero,webrtc,mistral] (Extras gegen Doku prüfen)
+# Phase 3: twilio, fastapi, uvicorn

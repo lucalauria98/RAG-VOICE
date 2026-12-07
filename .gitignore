@@ -12,7 +12,6 @@ xcuserdata/
 *.xcuserstate
 .venv/
 venv*/
-__pycache__/
 *.pyc
 .env
 .env.*
@@ -28,3 +27,6 @@ modelle/
 *.pem
 *.p12
 *.key
+
+# Voice Agent: Referenzstimme nie hochladen
+voice/stimme.wav
