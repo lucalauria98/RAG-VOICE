@@ -169,6 +169,8 @@ if FrameProcessor is not None:
             self._t_fertig = 0.0
             self._mit_fuellsatz = False
             self._ton_offen = False
+            self._frage = ""
+            self._ausgabe_laeuft = False
 
         async def process_frame(self, frame: Frame, direction: FrameDirection):
             await super().process_frame(frame, direction)
@@ -181,6 +183,7 @@ if FrameProcessor is not None:
                 self._bot_spricht = False
             elif isinstance(frame, VADUserStartedSpeakingFrame):
                 if self._bot_spricht or (self._aufgabe and not self._aufgabe.done()):
+                    logger.info(f"Barge-in: Nutzer spricht (Bot spricht: {self._bot_spricht}) – Ausgabe wird abgebrochen")
                     await self._abbrechen()
                     await self.broadcast_interruption()  # Barge-in: Ton stoppen
             elif isinstance(frame, VADUserStoppedSpeakingFrame):
@@ -188,9 +191,15 @@ if FrameProcessor is not None:
             elif isinstance(frame, InterruptionFrame):
                 await self._abbrechen()
             elif type(frame) is TranscriptionFrame and frame.text.strip():  # Mistral setzt `finalized` nicht
+                text = frame.text.strip()
+                if self._aufgabe and not self._aufgabe.done() and not self._ausgabe_laeuft and self._frage:
+                    text = f"{self._frage} {text}"  # Satz wurde vom STT zerteilt und noch nichts beantwortet: zusammenfügen
+                    logger.info("Zweites Transkript vor der Antwort – Fragen zusammengefügt")
                 await self._abbrechen()
                 self._t_transkript = time.perf_counter()
-                self._aufgabe = self.create_task(self._beantworten(frame.text.strip()))
+                self._frage = text
+                self._ausgabe_laeuft = False
+                self._aufgabe = self.create_task(self._beantworten(text))
                 return
             await self.push_frame(frame, direction)
 
@@ -208,6 +217,7 @@ if FrameProcessor is not None:
                 raise
             self._t_fertig = time.perf_counter()
             self._ton_offen = True
+            self._ausgabe_laeuft = True
             await self.push_frame(LLMFullResponseStartFrame())
             for satz in teile:
                 await self.push_frame(TextFrame(satz))

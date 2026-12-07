@@ -15,7 +15,14 @@ from dotenv import load_dotenv
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(HIER, ".env"))
-FRAGE = "Wie schnell muss ich auf Kundenmails antworten?"
+FRAGE = os.getenv("TEST_FRAGE", "Wie schnell muss ich auf Kundenmails antworten?")
+
+
+async def soll(rag: str, frage: str) -> list[str]:
+    import httpx
+    from voice.rag_bruecke import sprechtexte
+    async with httpx.AsyncClient() as c:
+        return await sprechtexte(c, rag, "test-soll", frage)
 
 
 async def main() -> None:
@@ -31,9 +38,10 @@ async def main() -> None:
     from pipecat.services.mistral.tts import MistralTTSService
 
     from voice.rag_bruecke import RagBruecke
-    from voice.voice_agent import STANDARD_TTS_MODELL
+    from voice.voice_agent import STANDARD_TTS_MODELL, stimme_aufloesen
 
     key, stimme = os.environ["MISTRAL_API_KEY"], os.environ["MISTRAL_VOICE_ID"]
+    stimme = await stimme_aufloesen(key, stimme)
     modell = os.getenv("MISTRAL_TTS_MODELL", STANDARD_TTS_MODELL)
     rag = os.getenv("RAG_URL", "http://127.0.0.1:8000")
 
@@ -45,7 +53,7 @@ async def main() -> None:
     pcm = np.concatenate([np.zeros(8000), f16, np.zeros(32000)])
     pcm = (np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes()
 
-    ergebnis = {"transkript": [], "audio_bytes": 0, "erster_ton": None}
+    ergebnis = {"transkript": [], "audio_bytes": 0, "erster_ton": None, "pcm": b"", "rate": 24000}
 
     class Rekorder(FrameProcessor):
         def __init__(self, art):
@@ -58,6 +66,8 @@ async def main() -> None:
                 ergebnis["transkript"].append(frame.text)
             if self.art == "aus" and isinstance(frame, OutputAudioRawFrame):
                 ergebnis["audio_bytes"] += len(frame.audio)
+                ergebnis["pcm"] += frame.audio
+                ergebnis["rate"] = frame.sample_rate
                 ergebnis["erster_ton"] = ergebnis["erster_ton"] or time.perf_counter()
             await self.push_frame(frame, direction)
 
@@ -93,6 +103,18 @@ async def main() -> None:
     print(f"Antwort-Audio: {ergebnis['audio_bytes'] / 48000:.1f} s")
     assert ergebnis["transkript"], "kein Transkript"
     assert ergebnis["audio_bytes"] > 48000, "keine Antwort gesprochen"
+    # Rücktranskription: wurde die Antwort bis zum letzten Wort gesprochen?
+    import io
+    import wave
+    buf = io.BytesIO()
+    w = wave.open(buf, "wb")
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(ergebnis["rate"])
+    w.writeframes(ergebnis["pcm"] + b"\0\0" * ergebnis["rate"])
+    w.close()
+    t = await Mistral(api_key=key).audio.transcriptions.complete_async(
+        model="voxtral-mini-latest", file={"file_name": "a.wav", "content": buf.getvalue()}, language="de")
+    print("Gesprochen:", t.text)
+    print("Soll      :", " ".join(await soll(rag, FRAGE)))
     print("Pipeline-Test bestanden.")
 
 
