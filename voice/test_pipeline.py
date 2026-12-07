@@ -31,7 +31,8 @@ async def main() -> None:
     from pipecat.frames.frames import EndFrame, InputAudioRawFrame, OutputAudioRawFrame, TranscriptionFrame
     from pipecat.pipeline.pipeline import Pipeline
     from pipecat.workers.runner import WorkerRunner
-    from pipecat.pipeline.task import PipelineParams, PipelineTask
+    from pipecat.pipeline.task import PipelineParams
+    from pipecat.pipeline.worker import PipelineWorker
     from pipecat.processors.audio.vad_processor import VADProcessor
     from pipecat.processors.frame_processor import FrameProcessor
 
@@ -80,7 +81,7 @@ async def main() -> None:
         sprachdienste.tts(cfg, stimme),
         Rekorder("aus"),
     ])
-    task = PipelineTask(pipeline, params=PipelineParams(audio_in_sample_rate=16000))
+    task = PipelineWorker(pipeline, params=PipelineParams(audio_in_sample_rate=16000))
 
     async def einspeisen():
         await asyncio.sleep(1.5)

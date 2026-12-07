@@ -89,7 +89,8 @@ def pipeline_bauen(runner_args, rag_url: str):
     from pipecat.audio.vad.silero import SileroVADAnalyzer
     from pipecat.frames.frames import EndFrame, ErrorFrame, OutputAudioRawFrame, TTSSpeakFrame
     from pipecat.pipeline.pipeline import Pipeline
-    from pipecat.pipeline.task import PipelineParams, PipelineTask
+    from pipecat.pipeline.task import PipelineParams
+    from pipecat.pipeline.worker import PipelineWorker
     from pipecat.processors.audio.vad_processor import VADProcessor
     from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
     from pipecat.runner.utils import create_transport
@@ -109,7 +110,7 @@ def pipeline_bauen(runner_args, rag_url: str):
 
         def __init__(self):
             super().__init__()
-            self.task: PipelineTask | None = None
+            self.task: PipelineWorker | None = None
             self._ausgeloest = False
 
         async def process_frame(self, frame, direction):
@@ -153,7 +154,7 @@ def pipeline_bauen(runner_args, rag_url: str):
             sprachdienste.tts(cfg, stimme),
             transport.output(),
         ])
-        task = PipelineTask(pipeline, params=PipelineParams(enable_metrics=True))
+        task = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
         waechter.task = task
 
         @transport.event_handler("on_client_connected")
