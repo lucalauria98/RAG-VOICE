@@ -1,7 +1,7 @@
 # Stand (2026-12-07)
 - Funktioniert: Start per Doppelklick über `Frag den Boss.command`. Weboberfläche, LangGraph-Pipeline, hybride Suche, Reranking lokal/LLM, alle Anbieter, inkrementelles Einlesen. Ollama mit `bge-m3` und `gemma3:12b` läuft beim Nutzer.
 - Behoben (Screenshot-Fehlerbild): Folgefragen wie „Und am samstag ?“ werden umgeschrieben. Sonntag-Regel wird nicht mehr auf Samstag übertragen. Quellen werden fortlaufend ab [1] nummeriert.
-- Voice Agent: Phase 0 (Gerüst) fertig – `voice/` mit `voice_agent.py`, `rag_bruecke.py` (Platzhalter), `requirements.txt`, `.env.example`, `README.md`; `.venv/bin/python -m voice.voice_agent --help` läuft. Plan: `docs/voice_plan.md`
+- Voice Agent: Phase 0 (Gerüst) und Phase 1 (RagBruecke) fertig und committet. `voice/rag_bruecke.py`: Textbereinigung (`[n]`, Markdown), Satztrennung, Puffern bis `fertig`, Fehler/Timeout 20 s → „Da ist gerade etwas schiefgelaufen …“, Pipecat-`RagBruecke` (Füllsatz nach 700 ms, Barge-in bricht Anfrage ab, `DELETE` beim Aufräumen). `.venv/bin/python -m voice.test_bruecke` besteht gegen den echten Server (5 Fragen, ~1–3 s warm). Pipecat 1.18.0 in `.venv` installiert, in `voice/requirements.txt` eingetragen. Plan: `docs/voice_plan.md`
 - In Arbeit: nichts. RAG-Thema „Freitag“ wartet auf Entscheidung des Nutzers (s. u.)
 
 # Woran gerade gearbeitet wird
@@ -12,7 +12,7 @@ Nutzer fragt „wann kann ich freitags nachhause gehen ?“ → „nichts hinter
 Prüfstand `tests/pruefstand_antworten.py`: Fälle 3a, 5, 5b als „(bekannt)“ markiert.
 
 # Exakter nächster Schritt
-Voice: Phase 1 (RagBruecke) in `voice/rag_bruecke.py` + `voice/test_bruecke.py`, laut `docs/voice_plan.md`. Pipecat-API vorher in der Doku prüfen; RAG-Server muss für den Test laufen. Eine Phase pro Sitzung, Pipeline-Code nicht anfassen.
+Voice: Phase 2 (Browser-Sprachtest) laut `docs/voice_plan.md`. Vorher Pipecat-Doku/`pipecat-examples` für SmallWebRTC, Silero-VAD und Mistral-Voxtral-Services lesen (gibt es fertige Services?). Voraussetzung vom Nutzer: `MISTRAL_API_KEY` und `voice/stimme.wav` in `voice/.env`. Prüfen: ob `TextFrame` von der TTS ohne LLM-Start/Ende-Frames gesprochen wird (sonst `TTSSpeakFrame` statt `TextFrame` in `RagBruecke._beantworten`). Eine Phase pro Sitzung, Pipeline-Code nicht anfassen.
 
 RAG (unabhängig):
 Nutzer entscheiden lassen:
@@ -33,8 +33,9 @@ Unabhängig davon: Nutzer legt allgemeinen Eintrag „Wann kann ich nach Hause g
 - Umgeschriebene Folgefragen ohne „und/aber …“ am Anfang können vage bleiben („Gilt die angegebene Zeit auch für Sonntage?“)
 - Prüfstand-Laufzeit schwankt stark (40 s bis >10 min), wenn Ollama parallel von anderen Programmen genutzt wird; zwei Ollama-Server laufen (Homebrew `ollama serve` und Ollama.app)
 - Venice mit echtem Key ungetestet
+- Voice: Kaltstart des RAG (Modell/Reranker laden) dauert länger als das 20-s-Timeout → erster Anruf kann den Fehlersatz bekommen. Vor Demos Server mit einer Frage aufwärmen; `ja/nein`-Rückfrage per Sprache in Phase 4 noch nicht mit echtem Fall getestet (kein Fall in `boss.md` gefunden)
 - Streaming zeigt kurz die ursprüngliche Quellennummer, die fertige Antwort dann [1]
 - `docs/boss.md`, `docs/boss_varianten.json`: Nutzer-Einträge (Sonntag, Samstag) – nicht angefasst, nicht committet. Offene Frage des Nutzers „wann kann ich freitags nachhause gehen ?“ liegt in `data/offene_fragen.jsonl`
 
 # Letzte Änderung
-2026-12-07 – voice/ (neu), .gitignore (`voice/stimme.wav`), STATUS.md – Voice-Plan Phase 0: Gerüst angelegt, `--help` geprüft. Nicht committet (auch `docs/voice_plan.md` ungetrackt).
+2026-12-07 – voice/rag_bruecke.py, voice/test_bruecke.py, voice/requirements.txt, voice/README.md, .gitignore (Duplikat `__pycache__/` entfernt; `!.env.example` stand schon hinter `.env.*`), STATUS.md – Phase 1 RagBruecke
