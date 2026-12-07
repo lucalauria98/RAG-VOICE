@@ -10,7 +10,6 @@ dist/
 DerivedData/
 xcuserdata/
 *.xcuserstate
-.venv/
 venv*/
 *.pyc
 .env
@@ -30,3 +29,6 @@ modelle/
 
 # Voice Agent: Referenzstimme nie hochladen
 voice/stimme.wav
+
+# Voice Agent: Stimmproben
+voice/stimmproben/
