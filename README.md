@@ -91,6 +91,19 @@ python antworten.py   # Chef: offene Fragen beantworten
 
 Der lokale Reranker (ca. 0,6 GB) wird beim ersten Einsatz nach `data/modelle/` geladen, oder vorher unter Einstellungen → Reranker „Jetzt herunterladen“.
 
+## Entscheidungen
+
+| Entscheidung | Warum | Preis dafür |
+|---|---|---|
+| **Lokal als Standard** (Ollama, ChromaDB, ONNX-Reranker) | Firmenwissen und Mitarbeiterfragen bleiben auf dem Rechner; keine laufenden API-Kosten | Braucht einen Rechner mit genug RAM; lokale Modelle sind langsamer und schwächer als große Cloud-Modelle |
+| **Externe Anbieter nur als Option**, alle über die OpenAI-kompatible API | Ein Code-Pfad für Venice, OpenAI, Mistral & Co.; Wechsel per Einstellung statt Umbau | Anbieter-Eigenheiten (z. B. JSON-Schema) brauchen Fallbacks |
+| **Hybride Suche statt nur Vektoren** (BM25 + RRF) | Vektoren verfehlen Namen, Nummern und deutsche Komposita („Kilometergeld“) | Zwei Indizes pflegen, Ranks zusammenführen |
+| **Frage-Varianten beim Einlesen** | Mitarbeiter fragen umgangssprachlich; mehr Vektoren pro FAQ-Eintrag treffen das öfter | Einlesen dauert länger, Index wird größer |
+| **LangGraph statt einer linearen Kette** | Die Pipeline verzweigt (umformulieren, nachfragen, notieren) und braucht Gesprächsverlauf pro Chat | Zusätzliche Abhängigkeit und Lernkurve |
+| **„Weiß ich nicht“ statt raten** | Eine falsche Firmenregel richtet mehr Schaden an als eine fehlende Antwort; Lücken landen beim Chef | Manche Fragen bleiben zunächst unbeantwortet |
+| **Reranker über fastembed/ONNX** | Kein PyTorch nötig, kleinere Installation | Kleinere Modellauswahl |
+| **Oberfläche ohne Framework und ohne CDN** | Läuft offline, nichts wird nachgeladen, kein Build-Schritt | Mehr Handarbeit bei der UI |
+
 ## Stack
 
 Python · LangGraph · Ollama oder OpenAI-kompatible APIs (Venice u. a.) · ChromaDB · BM25 + Reciprocal Rank Fusion · fastembed-Cross-Encoder · pypdf · LangChain Text Splitters · FastAPI · HTML/CSS/JS ohne Framework

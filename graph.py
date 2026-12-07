@@ -27,7 +27,9 @@ from langgraph.types import Command
 import anbieter
 import einstellungen
 import suche
-from boss_core import NO, NOT_FOUND, NOTED, YES, answer_stream, cited, clean_answer, condense, note_open_question, rewrite
+from boss_core import (
+    NO, NOT_FOUND, NOTED, YES, answer_stream, cited, clean_answer, condense, note_open_question, renumber, rewrite,
+)
 
 HISTORY_TURNS = 3  # so viele letzte Frage/Antwort-Paare helfen, Folgefragen zu verstehen
 MAX_SUGGESTIONS = 2  # so viele Rückfragen nacheinander, bevor die Frage notiert wird
@@ -238,7 +240,7 @@ def antworten(state: Zustand) -> Command[Literal["umformulieren", "rueckfrage", 
             return Command(update={"treffer": suggestions}, goto=goto)
         return Command(goto=goto)
     schritt("llm_antwort", modell=llm.label, kontext=[_slim(h) for h in hits], antwort=reply, verwertbar=True)
-    sources = cited(reply, hits)
+    reply, sources = renumber(reply, cited(reply, hits))
     return Command(
         update={"antwort": reply, "ergebnis": "antwort", "quellen": sources, "verlauf": [[state["frage"], reply]]},
         goto=END,

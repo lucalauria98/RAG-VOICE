@@ -1,28 +1,36 @@
-# Stand (2026-12-04)
-- Funktioniert: Weboberfläche (Chat mit Quellen und optionaler Info-Ansicht, Wissen mit FAQ und Ordnern/Dokumenten/Upload, Vektorkarte, Offene Fragen, Einstellungen), LangGraph-Pipeline, hybride Suche, Reranking lokal/LLM, Anbieter Ollama/LM Studio/Venice/OpenAI/OpenRouter/Mistral/Groq/eigener Server, inkrementelles Einlesen. Per Playwright getestet (hell/dunkel). Abhängigkeiten in `.venv` vollständig installiert, `import server` läuft fehlerfrei.
-- In Arbeit: nichts
+# Stand (2026-12-06)
+- Funktioniert: Start per Doppelklick über `Frag den Boss.command`. Weboberfläche, LangGraph-Pipeline, hybride Suche, Reranking lokal/LLM, alle Anbieter, inkrementelles Einlesen. Ollama mit `bge-m3` und `gemma3:12b` läuft beim Nutzer.
+- Behoben (Screenshot-Fehlerbild): Folgefragen wie „Und am samstag ?“ werden umgeschrieben. Sonntag-Regel wird nicht mehr auf Samstag übertragen. Quellen werden fortlaufend ab [1] nummeriert.
+- In Arbeit: nichts – wartet auf Entscheidung des Nutzers (s. u.)
 
 # Woran gerade gearbeitet wird
-Runde 2 abgeschlossen und mit diesem Handoff committet. Letzte Session: Nutzer konnte den Server nicht starten, weil `pip`/`python` ohne aktivierte `.venv` aufgerufen wurden (macOS hat nur Homebrew-`python3`, das `pip install` systemweit blockiert). Kein Code-Fehler. Startbefehl steht jetzt in AGENTS.md.
+Nutzer fragt „wann kann ich freitags nachhause gehen ?“ → „nichts hinterlegt“. Ursachen:
+1. Daten: Kernarbeitszeit 8–20 Uhr steht in `docs/boss.md` nur unter „Gilt die Regelung auch am Sonntag?“ und „Wann darf ich am Samstag nach Hause gehen?“ – gilt für das System nur für diese Tage.
+2. Semantik: „Kernarbeitszeit 8–20“ beantwortet für das Modell nicht „wann darf ich gehen“ (auch ohne `CHECK`).
+3. Prompt-Grenze: `CHECK` in `boss_core.py` enthält das Beispiel „Quelle Montag, Frage Freitag → zählt nicht“. gemma3:12b wendet es wörtlich an und lehnt Freitag auch bei „Montag bis Samstag“ ab. Sechs Varianten getestet (C1–C6, Skripte nur im Scratchpad): Jede ohne dieses Beispiel überträgt dafür Regeln auf falsche Tage (z. B. Dienstag-Regel für Samstag). Zurückgesetzt auf diese Fassung, weil „nichts hinterlegt“ sicherer ist als eine falsche Antwort.
+Prüfstand `tests/pruefstand_antworten.py`: Fälle 3a, 5, 5b als „(bekannt)“ markiert.
 
 # Exakter nächster Schritt
-Nutzer startet den Server: `cd ~/Daten/Github/RAG && source .venv/bin/activate && python server.py` (oder `.venv/bin/python server.py`) → http://localhost:8000. Dann Venice mit echtem API-Key testen: Einstellungen → Sprachmodell „Venice“ → Key → „Modelle laden“ → „Testen“. Prüfen, ob `json()` in `anbieter.py` beim Umformulieren/Reranking direkt mit `json_schema` durchläuft (sonst greift der Fallback json_object/Text).
+Nutzer entscheiden lassen:
+(a) Eigener Prüfschritt vor dem Antworten: pro Quelle ein kurzer JSON-Aufruf „Gilt diese Quelle für den gefragten Tag/Gruppe/Fall? ja/nein“, nur passende Quellen gehen an `answer_stream`, `CHECK` wird dadurch einfacher. Kostet einen LLM-Aufruf mehr (~1–3 s). Pipeline-Änderung → nur mit Freigabe. Vorher als Prototyp im Scratchpad gegen den Prüfstand testen.
+(b) Größeres Modell testen (Venice oder lokal z. B. gemma3:27b, falls RAM reicht) und Prüfstand laufen lassen.
+Unabhängig davon: Nutzer legt allgemeinen Eintrag „Wann kann ich nach Hause gehen?“ an (Inhalt nur vom Nutzer).
 
 # Danach (priorisiert)
-1. Evaluations-Set mit Testfragen zur Schwellen-Kalibrierung (je Ranking-Modus)
-2. Messenger-Anbindung (eine `Session` pro Chat)
-3. OCR für eingescannte PDFs
-
-# Vorgeschlagene Skills
-- `run` – Server starten und eine Änderung in der echten Oberfläche prüfen
-- `diagnosing-bugs` – falls beim Venice-Test oder beim Start Fehler auftreten
-- `tdd` – für das Evaluations-Set (Testfragen mit erwarteten Quellen/Schwellen)
+1. Venice mit echtem API-Key testen, dabei `tests/pruefstand_antworten.py` mit Venice laufen lassen
+2. Evaluations-Set zur Schwellen-Kalibrierung (je Ranking-Modus) – Prüfstand ist ein Anfang
+3. Messenger-Anbindung (eine `Session` pro Chat)
+4. OCR für eingescannte PDFs
+5. Optional: Start als echte App für Dock/Launchpad (`.app` per `osacompile`)
 
 # Offene Fragen / bekannte Bugs
-- Venice mit echtem Key ungetestet (Endpunkt antwortet, 401 mit falschem Key)
-- Folgefrage-Umschreiben ändert manchmal auch eigenständige Fragen leicht („bekomme“ → „erhalte“), harmlos
-- `docs/boss.md` enthält einen vom Nutzer ergänzten Eintrag „Gibt es Firmenwagen?“ (bewusst nicht angefasst)
-- Ob Ollama mit `bge-m3` und `gemma3:12b` auf dem Rechner des Nutzers läuft: offen
+- Freitag/Mittwoch aus „Montag bis Samstag“ wird nicht erkannt (Prüfstand 5, 5b), „dienstags“ fehlt je nach Kontext (3a)
+- Mischantworten „… [1]. Dazu habe ich nichts hinterlegt.“ gelten als „nicht gefunden“ (bewusst vorsichtig) → Umformulieren, dann notiert
+- Umgeschriebene Folgefragen ohne „und/aber …“ am Anfang können vage bleiben („Gilt die angegebene Zeit auch für Sonntage?“)
+- Prüfstand-Laufzeit schwankt stark (40 s bis >10 min), wenn Ollama parallel von anderen Programmen genutzt wird; zwei Ollama-Server laufen (Homebrew `ollama serve` und Ollama.app)
+- Venice mit echtem Key ungetestet
+- Streaming zeigt kurz die ursprüngliche Quellennummer, die fertige Antwort dann [1]
+- `docs/boss.md`, `docs/boss_varianten.json`: Nutzer-Einträge (Sonntag, Samstag) – nicht angefasst, nicht committet. Offene Frage des Nutzers „wann kann ich freitags nachhause gehen ?“ liegt in `data/offene_fragen.jsonl`
 
 # Letzte Änderung
-2026-12-04 – STATUS.md, AGENTS.md – Handoff; Startbefehl über `.venv` dokumentiert
+2026-12-06 – boss_core.py (CHECK zurückgesetzt, Kommentar), tests/pruefstand_antworten.py (Fälle 5/5b/5c), AGENTS.md, STATUS.md – Freitag-Frage untersucht, Zielkonflikt dokumentiert

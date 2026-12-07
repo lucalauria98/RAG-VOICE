@@ -54,3 +54,9 @@ Sofern keine offene Arbeiten stattfinden, ab 15 in absprache mit dem Vorgesetzte
 
 ## Gibt es Firmenwagen?
 Nein
+
+## Gilt die Regelung auch am Sonntag?
+Kern Arbeitszeiten sind 8-20 uhr. Sonntag ist dein freier tag, hier solltest du eigentlich gar nicht arbeiten.
+
+## Wann darf ich am Samstag nach Hause gehen?
+8-20 uhr sind kernarbeitszeiten

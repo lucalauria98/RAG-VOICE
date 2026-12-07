@@ -2,6 +2,7 @@
 Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antwortet aus der Wissensbasis des Chefs (`docs/boss.md`) und aus eingebundenen Dokumenten/Ordnern, mit Quellenangabe. Unbeantwortetes wird ohne Namen notiert und vom Chef nachgepflegt. Standard ist komplett lokal (Ollama), externe Anbieter (Venice u. a.) sind optional.
 
 # Struktur
+- `Frag den Boss.command` – Start per Doppelklick (startet ggf. Ollama, dann Server, öffnet Browser; läuft die App schon, nur Browser)
 - `server.py` – FastAPI, alle `/api/*`-Endpunkte, NDJSON-Streaming, Vektorkarte (t-SNE)
 - `graph.py` – LangGraph-Pipeline: eingang → kontext → suchen → ranken → bewerten → antworten/umformulieren/rueckfrage/notieren; `Session` pro Chat
 - `suche.py` – ChromaDB, BM25, Reciprocal Rank Fusion, Reranking (Cross-Encoder/LLM), Zonen
@@ -11,14 +12,16 @@ Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antworte
 - `einstellungen.py` – Defaults, Anbieterliste, Laden/Speichern von `data/einstellungen.json`
 - `boss_core.py` – Prompts, Folgefrage, Umformulieren, Antwort-Stream, offene Fragen
 - `antworten.py`, `chat.py` – Terminal-Werkzeuge
+- `tests/pruefstand_antworten.py` – Prüfstand mit echtem LLM (braucht Ollama): Folgefragen, Antwort-Treue, Quellennummern
 - `ui/` – Oberfläche ohne Framework (`index.html`, `style.css`, `app.js`)
 - `docs/boss.md` – Wissensbasis, `docs/boss_varianten.json` – Varianten-Cache
 - `data/` – Laufzeitdaten, nicht im Git (Chroma, Index, Einstellungen mit API-Keys, Uploads, Reranker-Modelle)
 
 # Konventionen
 - Sprache/Frameworks: Python 3.14 (.venv), FastAPI, LangGraph, ChromaDB; UI in Vanilla-JS, keine externen Ressourcen (CDN, Fonts)
-- Starten nur über die `.venv`: `source .venv/bin/activate && python server.py` bzw. `.venv/bin/python …`. Systemweit gibt es kein `python`/`pip`, und Homebrew-`pip3` blockiert Installationen (PEP 668).
+- Starten per Doppelklick auf `Frag den Boss.command` oder nur über die `.venv`: `source .venv/bin/activate && python server.py` bzw. `.venv/bin/python …`. Systemweit gibt es kein `python`/`pip`, und Homebrew-`pip3` blockiert Installationen (PEP 668).
 - Stil: Bezeichner und Texte auf Deutsch; Relevanz immer 0–1, höher = besser
+- Prompt-Änderungen in `boss_core.py` immer mit `.venv/bin/python tests/pruefstand_antworten.py` prüfen (jeder Fall 3×, gemma3:12b schwankt)
 - NICHT tun: API-Keys im Klartext an die UI geben; externe Anbieter ohne „extern“-Kennzeichnung anzeigen; FAQ-Einträge des Nutzers in `docs/boss.md` ungefragt ändern
 
 # Entscheidungslog
@@ -27,6 +30,11 @@ Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antworte
 - 2026-12-04: Cross-Encoder `BAAI/bge-reranker-v2-m3-int8` über fastembed, Kalibrierung sigmoid((logit+5)/2) – lokal, ohne PyTorch
 - 2026-12-04: Reranker bewertet nach dem Umformulieren alle Fassungen, die beste zählt – sonst bringen Umformulierungen mit Reranker nichts
 - 2026-12-04: Info-Ansicht standardmäßig aus, in Einstellungen schaltbar – Wunsch des Nutzers
+- 2026-12-06: Nachrichten, die mit „und/aber/oder/auch/was ist mit …“ beginnen, gelten fest als Folgefrage und werden nur mit der letzten Frage zusammengefügt (ohne Verlauf) – gemma3:12b entscheidet „Folgefrage ja/nein“ sonst zufällig
+- 2026-12-06: Prüfregel `CHECK` steht im Antwort-Prompt direkt hinter der Frage und nennt beide Richtungen (nicht auf anderen Fall, nicht auf alle Fälle übertragen) in einem Satz – getrennte Regeln hält gemma3:12b nicht gleichzeitig ein
+- 2026-12-06: gemma3:12b wendet Beispiele in Prompts wörtlich an („Quelle Montag, Frage Freitag → zählt nicht“ lässt Freitag-Fragen scheitern). Ohne Wochentag-Beispiel überträgt es dafür Regeln auf falsche Tage. Bei Zielkonflikt gilt: lieber „nichts hinterlegt“ als eine falsche Antwort
+- 2026-12-06: Allgemeine Regeln gehören in einen allgemeinen FAQ-Eintrag. Eine Aussage unter einer tagbezogenen Frage (z. B. „Wann darf ich am Samstag …?“) gilt für das System nur für diesen Tag
+- 2026-12-06: Zitierte Quellen werden vor der Ausgabe fortlaufend ab [1] nummeriert (`renumber`)
 
 # Arbeitsregeln für Agenten (jedes Tool)
 1. Zu Sessionbeginn AGENTS.md und STATUS.md lesen, danach in einem Satz bestätigen, wo du einsetzt.

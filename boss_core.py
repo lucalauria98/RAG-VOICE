@@ -20,8 +20,24 @@ NOTED = f"{NOT_FOUND} Ich habe deine Frage notiert und ergänze die Antwort. Wen
 
 RULES = f"""Regeln:
 - Nutze ausschließlich die nummerierten Quellen, die dir mitgegeben werden. Erfinde nichts dazu.
+- Übertrage nichts auf andere Fälle: Fragt der Mitarbeiter nach einem bestimmten Tag, einer Gruppe oder \
+Situation und eine Quelle regelt nur einen anderen Fall (z. B. Frage zu Freitag, Quelle zu Montag; Frage zu \
+allen, Quelle nur zu Azubis), dann beantwortet diese Quelle die Frage nicht. Nenne dann nichts aus ihr.
+- Eine Antwort aus der Wissensbasis gilt nur für die Frage, die darüber steht. Enthält diese Frage oder die \
+Quelle eine Einschränkung (z. B. Wochentag, Uhrzeit, Personengruppe, Voraussetzung), nenne sie in deiner \
+Antwort immer mit.
 - Gib hinter jeder Aussage die Nummer der Quelle in eckigen Klammern an, z. B. [1].
-- Wenn keine der Quellen die Frage beantwortet, antworte genau: "{NOT_FOUND}\""""
+- Wenn keine der Quellen die Frage beantwortet, antworte nur mit genau diesem Satz: "{NOT_FOUND}\""""
+
+# Steht direkt hinter der Frage: Kleine Modelle (gemma3:12b) halten sich an das Ende des Prompts am stärksten.
+# Ohne diesen Satz machen sie aus einer Sonntag-Quelle eine Samstag-Antwort oder aus einer Dienstag-Regel eine
+# Regel für jeden Tag. Beide Richtungen müssen in einem Satz stehen, getrennte Regeln hält das Modell nicht zugleich ein.
+# Bekannte Grenze: Das Beispiel „Quelle Montag, Frage Freitag“ wendet gemma3:12b wörtlich an und lehnt Freitag-Fragen
+# auch bei „Montag bis Samstag“ ab. Ohne Wochentag-Beispiel überträgt es dafür Regeln auf falsche Tage (getestet
+# 2026-12-06, sechs Varianten). „Nichts hinterlegt“ ist die sicherere Fehlerart, deshalb bleibt diese Fassung.
+CHECK = f"""Wichtig: Jede Quelle gilt nur für ihren Fall (Tag, Personengruppe, Situation – steht oft in ihrer \
+Frage). Übertrage sie weder auf einen anderen Fall (Quelle Montag, Frage Freitag → zählt nicht) noch auf alle Fälle \
+(Quelle Montag, Frage allgemein → antworte „Montags …“). Passt keine Quelle, antworte: "{NOT_FOUND}\""""
 
 
 def llm_list(prompt: str, key: str) -> list[str]:
@@ -36,8 +52,25 @@ def llm_text(prompt: str, key: str) -> str:
     return str(anbieter.llm().json(prompt, schema)[key]).strip()
 
 
+# Nachrichten, die so anfangen, sind sicher Folgefragen ("Und am Freitag?", "Was ist mit Azubis?"). Kleine Modelle
+# halten sie sonst oft für eigenständig und lassen sie unverändert.
+FOLLOW_UP = re.compile(r"^\W*(und|aber|oder|auch|dann|sowie|was ist mit|wie ist es mit|wie sieht es mit)\b", re.I)
+
+
 def condense(message: str, history: list[list[str]]) -> str:
     """Folgefrage wie "Und wie läuft das ab?" mit Hilfe des Verlaufs zu einer eigenständigen Frage machen."""
+    if FOLLOW_UP.match(message):
+        # Sichere Folgefrage: nur mit der letzten Frage zusammenfügen. Der ganze Verlauf lenkt kleine Modelle ab.
+        last = history[-1][0]
+        question = llm_text(
+            f"Frage: {last}\nErgänzung: {message}\n\n"
+            "Die Ergänzung bezieht sich auf die Frage. Fasse beides zu einer einzigen, kurzen, eigenständigen Frage "
+            "zusammen. Beispiele: \"Wann ist das Team-Meeting?\" + \"Und am Freitag?\" → \"Wann ist am Freitag das "
+            "Team-Meeting?\"; \"Wie beantrage ich Urlaub?\" + \"Und als Azubi?\" → \"Wie beantrage ich als Azubi "
+            "Urlaub?\". Beantworte die Frage nicht. Antworte als JSON: {\"frage\": \"...\"}",
+            "frage",
+        )
+        return question if question and not FOLLOW_UP.match(question) else f"{last.strip()} {message.strip()}"
     transcript = "\n".join(f"Mitarbeiter: {q}\nBoss: {a}" for q, a in history)
     return llm_text(
         f"Bisheriges Gespräch:\n{transcript}\n\nNeue Nachricht des Mitarbeiters: {message}\n\n"
@@ -59,8 +92,17 @@ def rewrite(question: str) -> list[str]:
     )[:3]
 
 
+def _source(i: int, h: dict) -> str:
+    """FAQ-Einträge als Frage + Antwort, damit Einschränkungen aus der Frage ("dienstags") sichtbar bleiben."""
+    if h.get("art") == "faq":
+        question, _, reply = h["text"].partition("\n")
+        if question.strip() == h["titel"].strip() and reply.strip():
+            return f"[{i}] Frage: {h['titel']}\nAntwort des Chefs: {reply.strip()}"
+    return f"[{i}] {h['titel']}\n{h['text']}"
+
+
 def sources_block(hits: list[dict]) -> str:
-    return "\n\n".join(f"[{i}] {h['titel']}\n{h['text']}" for i, h in enumerate(hits, 1))
+    return "\n\n".join(_source(i, h) for i, h in enumerate(hits, 1))
 
 
 def answer_stream(question: str, hits: list[dict]) -> Iterator[str]:
@@ -68,7 +110,7 @@ def answer_stream(question: str, hits: list[dict]) -> Iterator[str]:
     settings = einstellungen.load()
     messages = [
         {"role": "system", "content": f"{settings['persona'].strip()}\n\n{RULES}"},
-        {"role": "user", "content": f"Quellen:\n\n{sources_block(hits)}\n\nFrage: {question}"},
+        {"role": "user", "content": f"Quellen:\n\n{sources_block(hits)}\n\nFrage: {question}\n\n{CHECK}"},
     ]
     yield from anbieter.llm(settings).stream(messages)
 
@@ -85,6 +127,13 @@ def cited(reply: str, hits: list[dict]) -> list[dict]:
         {"nr": n, "titel": h["titel"], "art": h["art"], "text": h["text"], "pfad": h.get("pfad", ""), "seite": h.get("seite", 0)}
         for n, h in chosen
     ]
+
+
+def renumber(reply: str, sources: list[dict]) -> tuple[str, list[dict]]:
+    """Zitierte Quellen fortlaufend ab 1 nummerieren – sonst steht unter der Antwort z. B. nur eine Quelle „2“."""
+    mapping = {s["nr"]: i for i, s in enumerate(sources, 1)}
+    text = re.sub(r"\[(\d+)\]", lambda m: f"[{mapping[int(m[1])]}]" if int(m[1]) in mapping else m[0], reply)
+    return text, [{**s, "nr": mapping[s["nr"]]} for s in sources]
 
 
 # ---------- Offene Fragen ----------

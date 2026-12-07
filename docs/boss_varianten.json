@@ -178,5 +178,25 @@
       "Chef, wird ein Firmenwagen gestellt?",
       "Chef, krieg ich ein Auto von der Firma?"
     ]
+  },
+  "1a1abf1e8117": {
+    "frage": "Gilt die Regelung auch am Sonntag?",
+    "varianten": [
+      "Hey, muss ich auch am Sonntag die Kernarbeitszeiten einhalten?",
+      "Arbeite ich am Sonntag auch schon nach den Kernzeiten?",
+      "Gilt das mit den 8-20 Uhr auch für Sonntags?",
+      "Kann ich am Sonntag einfach frei nehmen, weil die Kernzeiten ja dann gelten?",
+      "Brauch ich am Sonntag überhaupt Rücksicht auf die Kernarbeitszeiten?"
+    ]
+  },
+  "44e0f0b37bd5": {
+    "frage": "Wann darf ich am Samstag nach Hause gehen?",
+    "varianten": [
+      "Hey, was ist denn Samstag so geplant, wann kann ich da üblicherweise gehen?",
+      "Sag mal, Samstag, wann muss ich da spätestens bleiben?",
+      "Wie sieht's Samstag aus? Wann ist da Feierabend?",
+      "Samstag, wann darf ich dann eigentlich aufhören?",
+      "Chef, Samstag, wann kann ich mich auf den Feierabend freuen?"
+    ]
   }
 }
