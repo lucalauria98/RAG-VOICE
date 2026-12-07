@@ -1447,6 +1447,7 @@ function renderSettings() {
       setRow('Abschnittsgröße', num(f.dokumente, 'chunk_groesse', { min: 200, max: 4000, step: 100 }), h('span', { class: 'hint' }, 'Zeichen pro Abschnitt')),
       setRow('Überlappung', num(f.dokumente, 'ueberlappung', { min: 0, max: 1000, step: 50 }), h('span', { class: 'hint' }, 'Zeichen, die benachbarte Abschnitte teilen')),
       setRow('Varianten pro FAQ', num(su, 'varianten', { min: 0, max: 10 }), h('span', { class: 'hint' }, 'gilt für neue und geänderte Einträge'))),
+    window.sprache?.einstellungenAbschnitt({ form: f, keys: state.formKeys, meta, neuZeichnen: renderSettings }),
     section('Persona', 'So stellt sich das Sprachmodell vor. Die Regeln (nur aus den Quellen antworten, Quellen angeben) hängt das System immer an.',
       h('textarea', { class: 'persona', oninput: (e) => (f.persona = e.target.value) }, f.persona)),
     h('div', { class: 'save-bar' },

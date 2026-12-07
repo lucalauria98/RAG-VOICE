@@ -23,7 +23,7 @@ auf „Sprachdienst starten“ klicken. Dann „Verbinden“, Mikrofon erlauben,
 Abschnitt `"stimme"` in `data/einstellungen.json` (Defaults in `einstellungen.py`): Modelle, Stimme (Voice-ID),
 die vier Sätze (Begrüßung, Füllsatz, Fehler, Notfall), Füllsatz-Wartezeit, Zeitlimit, Barge-in (`barge_in`,
 `barge_in_min_s` gegen Echo). Änderungen gelten ab dem nächsten Gespräch, ohne Neustart. Nur Port und Anbieter
-brauchen einen Neustart des Dienstes. Die Oberfläche dafür kommt später (Plan 2b.6); bis dahin die Datei von Hand ändern.
+brauchen einen Neustart des Dienstes. Bearbeiten in der Oberfläche: Einstellungen → Abschnitt „Sprache“ (Key, Stimme mit Hörprobe, Sätze, Zeiten, Barge-in, Autostart, Port); Zahlen werden beim Speichern auf sinnvolle Bereiche begrenzt.
 
 **API-Key:** wie bei den anderen Anbietern in den Einstellungen (`schluessel.mistral`) oder als `MISTRAL_API_KEY`
 in der Umgebung. `voice/.env` (Vorlage `.env.example`, nie committen) bleibt als Fallback für Key, `MISTRAL_VOICE_ID`

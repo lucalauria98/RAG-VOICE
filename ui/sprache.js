@@ -222,5 +222,97 @@
   $('#voice-main').addEventListener('click', () => (v.zustand === 'getrennt' ? verbinden() : aufgelegt()));
   $('#voice-start').addEventListener('click', dienstStarten);
   addEventListener('beforeunload', () => v.pc?.close());
-  window.sprache = { sichtbar };
+  // ---------- Einstellungen (Abschnitt „Sprache“ im Tab Einstellungen) ----------
+
+  const sx = { stimmen: null, fehler: '', laedt: false, probe: null };
+
+  /** Baut den Abschnitt aus dem Formularzustand von app.js: ctx = {form, keys, meta, neuZeichnen}. */
+  function einstellungenAbschnitt(ctx) {
+    const f = ctx.form.stimme;
+    const key = ctx.form.schluessel.mistral ?? {};
+    const zeile = (label, ...ctl) => h('div', { class: 'set-row' }, h('label', {}, label), h('div', { class: 'set-ctl' }, ...ctl));
+    const text = (obj, k, extra = {}) => h('input', { type: 'text', value: obj[k], autocomplete: 'off', ...extra, oninput: (e) => (obj[k] = e.target.value) });
+    const zahl = (obj, k, attrs) => h('input', { type: 'number', value: obj[k], ...attrs, oninput: (e) => (obj[k] = Number(e.target.value)) });
+    const haken = (obj, k, label, klein) => h('label', { class: 'check' },
+      h('input', { type: 'checkbox', checked: obj[k], onchange: (e) => { obj[k] = e.target.checked; } }),
+      h('span', {}, label, klein ? h('small', {}, klein) : null));
+
+    const stimmenLaden = async () => {
+      sx.laedt = true; sx.fehler = ''; ctx.neuZeichnen();
+      try {
+        sx.stimmen = (await api('/api/voice/stimmen')).stimmen;
+      } catch (e) {
+        sx.fehler = e.message;
+      }
+      sx.laedt = false; ctx.neuZeichnen();
+    };
+    const probe = async () => {
+      if (!f.stimme) return;
+      sx.fehler = '';
+      try {
+        const res = await fetch('/api/voice/hoerprobe', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stimme: f.stimme, text: f.saetze.begruessung, modell: f.tts_modell }),
+        });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Fehler ${res.status}`);
+        sx.probe?.pause();
+        sx.probe = new Audio(URL.createObjectURL(await res.blob()));
+        await sx.probe.play();
+      } catch (e) {
+        sx.fehler = e.message; ctx.neuZeichnen();
+      }
+    };
+
+    const liste = sx.stimmen ?? (f.stimme ? [{ id: f.stimme, name: f.stimme_name || f.stimme }] : []);
+    const auswahl = h('select', {
+      onchange: (e) => {
+        const st = liste.find((x) => x.id === e.target.value);
+        f.stimme = st?.id ?? ''; f.stimme_name = st?.name ?? '';
+      },
+    }, h('option', { value: '' }, '– keine gewählt –'),
+      liste.map((st) => h('option', { value: st.id, selected: st.id === f.stimme },
+        st.name + (st.sprache ? ` (${st.sprache})` : ''))));
+
+    const sektion = (...rows) => h('section', { class: 'card set-section' },
+      h('h2', {}, 'Sprache ', h('span', { class: 'status-badge extern' }, 'extern')),
+      h('p', { class: 'muted small' },
+        'Sprachdienst (Tab „Sprache“): Mistral wandelt Sprache in Text und zurück. Mikrofon-Audio und die Antworttexte gehen dafür an Mistral, nicht an dein lokales Modell. Änderungen gelten ab dem nächsten Gespräch.'),
+      ...rows);
+
+    return sektion(
+      zeile('Mistral-API-Key',
+        h('input', {
+          type: 'password', autocomplete: 'off', value: ctx.keys.mistral ?? '',
+          placeholder: key.gesetzt
+            ? (key.aus_umgebung ? 'aus Umgebungsvariable MISTRAL_API_KEY' : `gespeichert (…${key.ende || '••••'})`)
+            : 'Key eingeben oder Umgebungsvariable MISTRAL_API_KEY',
+          oninput: (e) => (ctx.keys.mistral = e.target.value),
+        }),
+        key.gesetzt && !key.aus_umgebung
+          ? h('button', { class: 'btn small ghost', type: 'button',
+              onclick: () => { ctx.keys.mistral = ''; ctx.form.schluessel.mistral = { gesetzt: false }; ctx.neuZeichnen(); } }, 'Entfernen')
+          : null),
+      zeile('Stimme', auswahl,
+        h('button', { class: 'btn small', type: 'button', disabled: sx.laedt, onclick: stimmenLaden }, sx.laedt ? 'Lädt …' : 'Stimmen laden'),
+        h('button', { class: 'btn small', type: 'button', disabled: !f.stimme, onclick: probe }, 'Hörprobe')),
+      h('p', { class: 'hint' }, 'Stimmen laden und Hörprobe nutzen den gespeicherten Key und Text – ein neuer Key oder Satz erst nach „Speichern“. Jede neue Hörprobe kostet einen kleinen Mistral-Aufruf.'),
+      sx.fehler ? h('div', { class: 'hint bad' }, sx.fehler) : null,
+      zeile('Sprache', text(f, 'sprache', { style: 'max-width:90px', placeholder: 'de' })),
+      zeile('Sprachausgabe-Modell', text(f, 'tts_modell', { placeholder: 'voxtral-mini-tts-3' })),
+      zeile('Spracherkennung-Modell', text(f, 'stt_modell', { placeholder: 'leer = Standard' })),
+      zeile('Begrüßung', text(f.saetze, 'begruessung')),
+      zeile('Füllsatz', text(f.saetze, 'fuellsatz')),
+      zeile('Bei Fehler', text(f.saetze, 'fehler')),
+      zeile('Notfallsatz', text(f.saetze, 'notfall')),
+      h('p', { class: 'hint' }, 'Der Notfallsatz wird einmal vorab als Audio erzeugt und kommt, wenn Mistral kein Budget mehr hat (402/429).'),
+      zeile('Füllsatz nach', zahl(f, 'fuellsatz_nach_s', { min: 0, max: 10, step: 0.1 }), h('span', { class: 'hint' }, 'Sekunden Wartezeit auf die Antwort')),
+      zeile('Zeitlimit', zahl(f, 'zeitlimit_s', { min: 5, max: 120, step: 1 }), h('span', { class: 'hint' }, 'Sekunden, dann Fehlersatz')),
+      haken(f, 'barge_in', 'Unterbrechen erlauben (Barge-in)', 'Du kannst dem Assistenten ins Wort fallen. Ohne Kopfhörer kann Echo ihn versehentlich stoppen.'),
+      zeile('Unterbrechen ab', zahl(f, 'barge_in_min_s', { min: 0, max: 3, step: 0.1 }), h('span', { class: 'hint' }, 'Sekunden Sprechen, die nötig sind (höher = weniger Echo-Fehlauslösung)')),
+      haken(f.dienst, 'autostart', 'Sprachdienst mit der App starten', 'Gilt für „Frag den Boss.command“.'),
+      zeile('Port des Dienstes', zahl(f.dienst, 'port', { min: 1024, max: 65535 }), h('span', { class: 'hint' }, 'Gilt nach Neustart des Sprachdienstes')),
+    );
+  }
+
+  window.sprache = { sichtbar, einstellungenAbschnitt };
 })();

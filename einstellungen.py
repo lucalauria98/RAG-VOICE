@@ -100,6 +100,31 @@ def load() -> dict:
     return _merge(DEFAULTS, stored)
 
 
+def _stimme_begrenzen(st: dict | None) -> None:
+    """Zahlen im Abschnitt „stimme“ auf sinnvolle Bereiche, kaputte Werte auf den Standard."""
+    if not isinstance(st, dict):
+        return
+    d = DEFAULTS["stimme"]
+    for key, lo, hi in (("fuellsatz_nach_s", 0, 10), ("zeitlimit_s", 5, 120), ("barge_in_min_s", 0, 3)):
+        if key in st:
+            try:
+                st[key] = min(hi, max(lo, float(st[key])))
+            except (TypeError, ValueError):
+                st[key] = d[key]
+    dienst = st.get("dienst")
+    if isinstance(dienst, dict) and "port" in dienst:
+        try:
+            port = int(dienst["port"])
+            dienst["port"] = port if 1024 <= port <= 65535 and port != 8000 else d["dienst"]["port"]
+        except (TypeError, ValueError):
+            dienst["port"] = d["dienst"]["port"]
+    saetze = st.get("saetze")
+    if isinstance(saetze, dict):
+        for key, wert in list(saetze.items()):
+            if not isinstance(wert, str) or not wert.strip():
+                saetze[key] = d["saetze"].get(key, "")
+
+
 def save(patch: dict) -> dict:
     """Änderungen übernehmen. Ein API-Key "" löscht ihn, ein fehlender bleibt, wie er ist."""
     stored = json.loads(SETTINGS_PATH.read_text(encoding="utf-8")) if SETTINGS_PATH.exists() else {}
@@ -113,6 +138,7 @@ def save(patch: dict) -> dict:
             stored["schluessel"][provider] = key.strip()
         else:
             stored["schluessel"].pop(provider, None)
+    _stimme_begrenzen(stored.get("stimme"))
     SETTINGS_PATH.parent.mkdir(exist_ok=True)
     SETTINGS_PATH.write_text(json.dumps(stored, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     SETTINGS_PATH.chmod(0o600)
