@@ -59,6 +59,31 @@ async def notfall_sichern(api_key: str, stimme: str, modell: str) -> str | None:
         return None
 
 
+async def stimme_aufloesen(api_key: str, wert: str) -> str:
+    """Akzeptiert die ID, den Namen („Heidi“) oder den Dateinamen der Hörprobe („Heidi_01a0f318“).
+
+    Liefert die echte Voice-ID oder bricht mit Liste der passenden Stimmen ab.
+    """
+    from mistralai.client import Mistral
+    client, stimmen, offset = Mistral(api_key=api_key), [], 0
+    while True:
+        seite = list((await client.audio.voices.list_async(limit=50, offset=offset)).items)
+        stimmen += seite
+        offset += len(seite)
+        if len(seite) < 50:
+            break
+    w = wert.strip().lower()
+    for st in stimmen:
+        if w in (st.id.lower(), st.name.lower()) or w == f"{st.name}_{st.id[:8]}".lower().replace(" ", "_"):
+            return st.id
+    import re
+    for st in stimmen:  # Dateiname der Hörprobe: Sonderzeichen wurden zu „_“
+        if w == re.sub(r"[^a-z0-9_-]+", "_", f"{st.name}_{st.id[:8]}".lower()):
+            return st.id
+    raise SystemExit(f"MISTRAL_VOICE_ID „{wert}“ ist keine bekannte Stimme. Gültig sind die ID (z. B. "
+                     f"{stimmen[0].id}) oder der Name (z. B. „{stimmen[0].name}“). Liste: python -m voice.stimmproben --liste --alle")
+
+
 # ---------- Pipeline ----------
 
 def pipeline_bauen(runner_args, rag_url: str):
@@ -124,6 +149,8 @@ def pipeline_bauen(runner_args, rag_url: str):
             await sitzung_beenden(c, rag_url, f"aufwaermen-{anruf_id}")
 
     async def starten():
+        nonlocal stimme
+        stimme = await stimme_aufloesen(api_key, stimme)
         transport = await create_transport(runner_args, {
             "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True)})
         waechter = FehlerWaechter()

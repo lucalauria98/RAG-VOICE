@@ -30,7 +30,7 @@ async def stimmen_laden(client: Mistral) -> list:
 
 
 def dateiname(stimme) -> str:
-    return re.sub(r"[^A-Za-z0-9_-]+", "_", f"{stimme.name}_{stimme.id[:8]}")
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", f"{stimme.name}_{stimme.id}")
 
 
 async def main() -> None:
