@@ -27,11 +27,13 @@ from boss_core import load_open_questions
 from config import DOC_PATH, ROOT
 from dokumente import ENDUNGEN
 from graph import Session
+from voice_steuerung import router as voice_router
 
 UI_DIR = ROOT / "ui"
 
 app = FastAPI(title="Frag den Boss")
 app.mount("/ui", StaticFiles(directory=UI_DIR), name="ui")
+app.include_router(voice_router)
 
 ingest_lock = threading.Lock()  # Einlesen ändert die Collection – nie zweimal gleichzeitig
 
