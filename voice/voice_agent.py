@@ -11,15 +11,15 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
+import hashlib
 import os
 import struct
 import sys
 import uuid
 
-from dotenv import load_dotenv
+from voice import sprachdienste  # lädt auch voice/.env
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-load_dotenv(os.path.join(HIER, ".env"))
 
 STANDARD_RAG_URL = "http://127.0.0.1:8000"
 STANDARD_TTS_MODELL = "voxtral-mini-tts-3"  # -2603 kennt Stimmen wie „Heidi“ nicht
@@ -29,25 +29,22 @@ AUFWAERMFRAGE = "Wie schnell muss ich auf Kundenmails antworten?"
 LIMIT_CODES = ("402", "429")  # Mistral: kein Budget / zu viele Anfragen
 
 
-def env_an(name: str) -> bool:
-    return os.getenv(name, "false").strip().lower() in ("1", "true", "ja", "yes")
-
-
 # ---------- Notfallsatz (vorab gespeichert, damit er auch ohne TTS-Zugang klingt) ----------
 
-def notfall_pfad(stimme: str) -> str:
-    return os.path.join(HIER, f"notfall_{stimme[:8]}.pcm")  # int16, 24 kHz, mono (nicht im Git)
+def notfall_pfad(stimme: str, satz: str = NOTFALL_SATZ) -> str:
+    kurz = hashlib.sha1(satz.encode()).hexdigest()[:6]  # geänderter Satz → neue Datei
+    return os.path.join(HIER, f"notfall_{stimme[:8]}_{kurz}.pcm")  # int16, 24 kHz, mono (nicht im Git)
 
 
-async def notfall_sichern(api_key: str, stimme: str, modell: str) -> str | None:
+async def notfall_sichern(api_key: str, stimme: str, modell: str, satz: str = NOTFALL_SATZ) -> str | None:
     """Erzeugt den Notfallsatz einmalig. Bei Fehler (z. B. 402) bleibt er aus, der Agent läuft trotzdem."""
-    pfad = notfall_pfad(stimme)
+    pfad = notfall_pfad(stimme, satz)
     if os.path.exists(pfad):
         return pfad
     try:
         from mistralai.client import Mistral
         r = await Mistral(api_key=api_key).audio.speech.complete_async(
-            input=NOTFALL_SATZ, model=modell, voice_id=stimme, response_format="pcm", stream=False)
+            input=satz, model=modell, voice_id=stimme, response_format="pcm", stream=False)
         roh = base64.b64decode(r.audio_data)
         n = len(roh) // 4
         with open(pfad, "wb") as f:
@@ -96,21 +93,14 @@ def pipeline_bauen(runner_args, rag_url: str):
     from pipecat.processors.audio.vad_processor import VADProcessor
     from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
     from pipecat.runner.utils import create_transport
-    from pipecat.services.mistral.stt import MistralSTTService
-    from pipecat.services.mistral.tts import MistralTTSService
     from pipecat.transports.base_transport import TransportParams
 
     from voice.rag_bruecke import RagBruecke, antwort_holen, sitzung_beenden
 
-    api_key = os.getenv("MISTRAL_API_KEY", "")
-    stimme = os.getenv("MISTRAL_VOICE_ID", "")
-    modell = os.getenv("MISTRAL_TTS_MODELL", STANDARD_TTS_MODELL)
-    if not api_key:
-        raise SystemExit("MISTRAL_API_KEY fehlt in voice/.env")
-    if env_an("STIMME_KLONEN"):
-        raise SystemExit("STIMME_KLONEN=true ist noch nicht umgesetzt (kommt später, über `ref_audio`).")
-    if not stimme:
-        raise SystemExit("MISTRAL_VOICE_ID fehlt in voice/.env – erst `python -m voice.stimmproben` hören und wählen.")
+    cfg = sprachdienste.konfig()  # pro Verbindung neu gelesen: Änderungen gelten ab dem nächsten Gespräch
+    sprachdienste.pruefen(cfg)
+    api_key, stimme = cfg["api_key"], cfg["stimme"]
+    modell, saetze = cfg["tts_modell"], cfg["saetze"]
 
     anruf_id = f"voice-{uuid.uuid4().hex[:8]}"
 
@@ -131,7 +121,7 @@ def pipeline_bauen(runner_args, rag_url: str):
             await self.push_frame(frame, direction)
 
         async def _notfall(self):
-            pfad = notfall_pfad(stimme)
+            pfad = notfall_pfad(stimme, saetze["notfall"])
             frames = []
             if os.path.exists(pfad):
                 frames.append(OutputAudioRawFrame(open(pfad, "rb").read(), 24000, 1))
@@ -158,9 +148,9 @@ def pipeline_bauen(runner_args, rag_url: str):
             transport.input(),
             waechter,
             VADProcessor(vad_analyzer=SileroVADAnalyzer()),
-            MistralSTTService(api_key=api_key),
-            RagBruecke(rag_url, anruf_id),
-            MistralTTSService(api_key=api_key, settings=MistralTTSService.Settings(model=modell, voice=stimme)),
+            sprachdienste.stt(cfg),
+            RagBruecke(rag_url, anruf_id, cfg=cfg),
+            sprachdienste.tts(cfg, stimme),
             transport.output(),
         ])
         task = PipelineTask(pipeline, params=PipelineParams(enable_metrics=True))
@@ -168,14 +158,14 @@ def pipeline_bauen(runner_args, rag_url: str):
 
         @transport.event_handler("on_client_connected")
         async def _verbunden(_transport, _client):
-            await task.queue_frames([TTSSpeakFrame(GRUSS)])
+            await task.queue_frames([TTSSpeakFrame(saetze["begruessung"])])
 
         @transport.event_handler("on_client_disconnected")
         async def _getrennt(_transport, _client):
             await task.cancel()
 
         asyncio.create_task(aufwaermen())
-        asyncio.create_task(notfall_sichern(api_key, stimme, modell))
+        asyncio.create_task(notfall_sichern(api_key, stimme, modell, saetze["notfall"]))
         from pipecat.workers.runner import WorkerRunner
         runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
         await runner.add_workers(task)
@@ -194,7 +184,7 @@ def parser_bauen() -> argparse.ArgumentParser:
         prog="python -m voice.voice_agent",
         description="Voice Agent für „Frag den Boss“. Öffnet einen Test-Server für den Browser "
                     "(Standard: http://localhost:7860). Der RAG-Server (RAG_URL, Standard "
-                    f"{STANDARD_RAG_URL}) muss laufen. Konfiguration in voice/.env.")
+                    f"{STANDARD_RAG_URL}) muss laufen. Konfiguration: Einstellungen (Abschnitt „stimme“), Fallback voice/.env.")
 
 
 def main() -> None:

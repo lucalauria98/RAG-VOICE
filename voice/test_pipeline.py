@@ -34,15 +34,16 @@ async def main() -> None:
     from pipecat.pipeline.task import PipelineParams, PipelineTask
     from pipecat.processors.audio.vad_processor import VADProcessor
     from pipecat.processors.frame_processor import FrameProcessor
-    from pipecat.services.mistral.stt import MistralSTTService
-    from pipecat.services.mistral.tts import MistralTTSService
 
     from voice.rag_bruecke import RagBruecke
-    from voice.voice_agent import STANDARD_TTS_MODELL, stimme_aufloesen
+    from voice.voice_agent import stimme_aufloesen
 
-    key, stimme = os.environ["MISTRAL_API_KEY"], os.environ["MISTRAL_VOICE_ID"]
-    stimme = await stimme_aufloesen(key, stimme)
-    modell = os.getenv("MISTRAL_TTS_MODELL", STANDARD_TTS_MODELL)
+    from voice import sprachdienste
+    cfg = sprachdienste.konfig()
+    sprachdienste.pruefen(cfg)
+    key = cfg["api_key"]
+    stimme = await stimme_aufloesen(key, cfg["stimme"])
+    modell = cfg["tts_modell"]
     rag = os.getenv("RAG_URL", "http://127.0.0.1:8000")
 
     # Frage einsprechen: 24 kHz float32 → 16 kHz int16, danach 2 s Stille für das VAD-Ende
@@ -73,10 +74,10 @@ async def main() -> None:
 
     pipeline = Pipeline([
         VADProcessor(vad_analyzer=SileroVADAnalyzer()),
-        MistralSTTService(api_key=key),
+        sprachdienste.stt(cfg),
         Rekorder("stt"),
-        RagBruecke(rag, "test-pipeline"),
-        MistralTTSService(api_key=key, settings=MistralTTSService.Settings(model=modell, voice=stimme)),
+        RagBruecke(rag, "test-pipeline", cfg=cfg),
+        sprachdienste.tts(cfg, stimme),
         Rekorder("aus"),
     ])
     task = PipelineTask(pipeline, params=PipelineParams(audio_in_sample_rate=16000))

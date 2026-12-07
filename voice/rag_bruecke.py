@@ -114,8 +114,17 @@ async def antwort_holen(client: httpx.AsyncClient, rag_url: str, sitzung: str, t
         raise BrueckenFehler(f"{type(exc).__name__}") from exc
 
 
+def _stimme_konfig() -> dict:
+    """Abschnitt "stimme" aus den Einstellungen; ohne lesbare Einstellungen gelten die Konstanten oben."""
+    try:
+        from voice import sprachdienste
+        return sprachdienste.konfig()
+    except Exception:
+        return {}
+
+
 async def sprechtexte(client: httpx.AsyncClient, rag_url: str, sitzung: str, text: str,
-                      timeout: float = TIMEOUT_S) -> list[str]:
+                      timeout: float = TIMEOUT_S, fehlersatz: str = FEHLERSATZ) -> list[str]:
     """Frage → Liste sprechbarer Sätze. Bei Fehler/Timeout der Fehlersatz.
 
     Bei `wartet_auf_ja_nein` ist die Rückfrage Teil der Antwort und wird mitgelesen.
@@ -124,8 +133,8 @@ async def sprechtexte(client: httpx.AsyncClient, rag_url: str, sitzung: str, tex
     try:
         a = await antwort_holen(client, rag_url, sitzung, text, timeout)
     except BrueckenFehler:
-        return [FEHLERSATZ]
-    return sprechsaetze(a.text) or [FEHLERSATZ]
+        return [fehlersatz]
+    return sprechsaetze(a.text) or [fehlersatz]
 
 
 async def sitzung_beenden(client: httpx.AsyncClient, rag_url: str, sitzung: str) -> None:
@@ -156,11 +165,15 @@ if FrameProcessor is not None:
         spricht der Nutzer, während der Agent redet oder nachschlägt, wird beides abgebrochen.
         """
 
-        def __init__(self, rag_url: str, sitzung: str, timeout: float = TIMEOUT_S, **kwargs):
+        def __init__(self, rag_url: str, sitzung: str, timeout: float | None = None, cfg: dict | None = None, **kwargs):
             super().__init__(**kwargs)
+            cfg = cfg or _stimme_konfig()
             self._rag_url = rag_url
             self._sitzung = sitzung
-            self._timeout = timeout
+            self._timeout = float(timeout if timeout is not None else cfg.get("zeitlimit_s", TIMEOUT_S))
+            self._fuellsatz = cfg.get("saetze", {}).get("fuellsatz", FUELLSATZ)
+            self._fehlersatz = cfg.get("saetze", {}).get("fehler", FEHLERSATZ)
+            self._fuellsatz_nach_s = float(cfg.get("fuellsatz_nach_s", FUELLSATZ_NACH_S))
             self._client = httpx.AsyncClient()
             self._aufgabe: asyncio.Task | None = None
             self._bot_spricht = False
@@ -205,11 +218,11 @@ if FrameProcessor is not None:
 
         async def _beantworten(self, text: str):
             logger.info(f"Frage: {text}")
-            anfrage = asyncio.ensure_future(sprechtexte(self._client, self._rag_url, self._sitzung, text, self._timeout))
-            fertig, _ = await asyncio.wait({anfrage}, timeout=FUELLSATZ_NACH_S)
+            anfrage = asyncio.ensure_future(sprechtexte(self._client, self._rag_url, self._sitzung, text, self._timeout, self._fehlersatz))
+            fertig, _ = await asyncio.wait({anfrage}, timeout=self._fuellsatz_nach_s)
             self._mit_fuellsatz = not fertig
             if not fertig:
-                await self.push_frame(TTSSpeakFrame(FUELLSATZ))
+                await self.push_frame(TTSSpeakFrame(self._fuellsatz))
             try:
                 teile = await anfrage
             except asyncio.CancelledError:

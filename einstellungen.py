@@ -58,6 +58,26 @@ DEFAULTS = {
         },
     },
     "dokumente": {"chunk_groesse": 1000, "ueberlappung": 150},
+    "stimme": {  # Voice Agent (voice/); der Key kommt aus api_key("mistral"), nicht von hier
+        "anbieter": "mistral",
+        "stt_modell": "",  # "" = Standard des Pipecat-MistralSTTService
+        "tts_modell": "voxtral-mini-tts-3",  # -2603 kennt Stimmen wie „Heidi“ nicht
+        "stimme": "",  # Voice-ID (auch Name wird noch aufgelöst)
+        "stimme_name": "",  # nur zur Anzeige
+        "sprache": "de",
+        "saetze": {
+            "begruessung": "Hallo, hier ist der digitale Assistent. Ich bin eine KI. Was möchtest du wissen?",
+            "fuellsatz": "Moment, ich schaue kurz nach.",
+            "fehler": "Da ist gerade etwas schiefgelaufen, versuch es bitte nochmal.",
+            "notfall": "Der Sprachdienst ist gerade nicht erreichbar. Bitte versuch es später nochmal.",
+        },
+        "fuellsatz_nach_s": 0.7,
+        "zeitlimit_s": 20,
+        "barge_in": True,
+        "barge_in_min_s": 0.4,  # erst unterbrechen, wenn der Nutzer so lange spricht (gegen Echo)
+        "klonen": False,  # vorbereitet, ohne Funktion
+        "dienst": {"port": 7860, "autostart": True},
+    },
     "persona": (
         'Du bist "Frag den Boss" und antwortest im Namen des Chefs auf Fragen von Mitarbeitern. '
         "Antworte kurz, auf Deutsch, in der Du-Form."
