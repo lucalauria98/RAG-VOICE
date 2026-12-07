@@ -6,6 +6,8 @@
 
   const v = {
     dienst: null, // Antwort von /api/voice/status
+    tel: null, // Antwort von /api/voice/telefon
+    telBusy: false,
     zustand: 'getrennt', // getrennt | verbindet | zuhoeren
     sitzung: null,
     pc: null, stream: null, audio: null, quelle: null, ctx: null, analyser: null, raf: 0,
@@ -48,8 +50,18 @@
     main.textContent = { getrennt: 'Verbinden', verbindet: 'Verbinde …', zuhoeren: 'Auflegen' }[v.zustand];
     if (v.zustand === 'verbindet') main.disabled = true;
     $('#nav-sprache').hidden = v.zustand !== 'zuhoeren';
+    const tel = v.tel, anruf = !!tel?.laeuft;
+    const call = $('#voice-call');
+    call.hidden = !tel?.aktiv;
+    call.disabled = v.telBusy || v.zustand !== 'getrennt' || (!anruf && !tel?.bereit);
+    call.classList.toggle('live', anruf);
+    call.textContent = anruf ? 'Auflegen (Telefon)' : v.telBusy ? 'Wähle …' : 'Mich anrufen';
+    call.title = !anruf && tel && !tel.bereit ? tel.fehlt.join('; ') : '';
+    if (anruf) main.disabled = true;
     $('#voice-hint').textContent =
-      v.zustand === 'zuhoeren' ? 'Zuhören … sprich deine Frage. Die Antwort wird vorgelesen.'
+      anruf ? `Telefon: Anruf an …${tel.ziel_ende} läuft. Sprich ins Handy, das Gespräch erscheint hier.`
+      : tel?.aktiv && !tel.bereit && v.zustand === 'getrennt' ? `Telefon nicht bereit: ${tel.fehlt.join('; ')}.`
+      : v.zustand === 'zuhoeren' ? 'Zuhören … sprich deine Frage. Die Antwort wird vorgelesen.'
       : d?.meldung ? d.meldung
       : d?.extern ? 'Spracherkennung und Stimme laufen über Mistral (extern); das Mikrofon wird nur während eines Gesprächs genutzt.'
       : '';
@@ -62,6 +74,7 @@
     } catch {
       v.dienst = { dienst: 'fehler', meldung: 'RAG-Server antwortet nicht.' };
     }
+    try { v.tel = await api('/api/voice/telefon'); } catch { v.tel = null; }
     renderKopf();
   }
 
@@ -103,7 +116,11 @@
         if (v.aktuell) v.aktuell.barge = true; else system('Unterbrochen');
         break;
       case 'verbunden': system('Verbunden'); break;
-      case 'getrennt': system('Gespräch beendet'); break;
+      case 'anruf': system({ waehlt: 'Wähle …', klingelt: 'Es klingelt …', angenommen: 'Angenommen' }[ev.zustand] ?? 'Anruf'); break;
+      case 'getrennt':
+        system(ev.grund ? `Anruf beendet: ${ev.grund}${ev.meldung ? ` (${ev.meldung})` : ''}` : 'Gespräch beendet');
+        if (v.tel?.laeuft) setTimeout(() => { v.events?.close(); statusLaden(); }, 1500);
+        break;
       default: return;
     }
     renderItems();
@@ -209,18 +226,39 @@
     renderKopf();
   }
 
+  async function anrufen() {
+    v.telBusy = true;
+    renderKopf();
+    try {
+      if (v.tel?.laeuft) {
+        await api('/api/voice/auflegen', { method: 'POST' });
+      } else {
+        v.events?.close();
+        const r = await api('/api/voice/anruf', { method: 'POST' });
+        system(`Rufe …${v.tel.ziel_ende} an`);
+        abonnieren(r.sitzung);
+      }
+    } catch (e) {
+      system(`Anruf nicht möglich: ${e.message}`);
+      renderItems();
+    }
+    v.telBusy = false;
+    await statusLaden();
+  }
+
   function sichtbar(an) {
     v.sichtbar = an;
     clearInterval(v.poll);
     if (an) {
       statusLaden();
       renderItems();
-      v.poll = setInterval(() => { if (v.zustand === 'getrennt') statusLaden(); }, 3000);
+      v.poll = setInterval(() => { if (v.zustand === 'getrennt') statusLaden(); }, v.tel?.laeuft ? 1500 : 3000);
     }
   }
 
   $('#voice-main').addEventListener('click', () => (v.zustand === 'getrennt' ? verbinden() : aufgelegt()));
   $('#voice-start').addEventListener('click', dienstStarten);
+  $('#voice-call').addEventListener('click', anrufen);
   addEventListener('beforeunload', () => v.pc?.close());
   // ---------- Einstellungen (Abschnitt „Sprache“ im Tab Einstellungen) ----------
 
@@ -279,7 +317,7 @@
         'Sprachdienst (Tab „Sprache“): Mistral wandelt Sprache in Text und zurück. Mikrofon-Audio und die Antworttexte gehen dafür an Mistral, nicht an dein lokales Modell. Änderungen gelten ab dem nächsten Gespräch.'),
       ...rows);
 
-    return sektion(
+    const sprache = sektion(
       zeile('Mistral-API-Key',
         h('input', {
           type: 'password', autocomplete: 'off', value: ctx.keys.mistral ?? '',
@@ -312,6 +350,37 @@
       haken(f.dienst, 'autostart', 'Sprachdienst mit der App starten', 'Gilt für „Frag den Boss.command“.'),
       zeile('Port des Dienstes', zahl(f.dienst, 'port', { min: 1024, max: 65535 }), h('span', { class: 'hint' }, 'Gilt nach Neustart des Sprachdienstes')),
     );
+
+    // ---- Telefon (Twilio) ----
+    const t = ctx.form.telefon;
+    const schluessel = (name, label, platzhalter) => {
+      const info = ctx.form.schluessel[name] ?? {};
+      return zeile(label,
+        h('input', {
+          type: 'password', autocomplete: 'off', value: ctx.keys[name] ?? '',
+          placeholder: info.gesetzt ? (info.aus_umgebung ? 'aus Umgebungsvariable' : `gespeichert (…${info.ende || '••••'})`) : platzhalter,
+          oninput: (e) => (ctx.keys[name] = e.target.value),
+        }),
+        info.gesetzt && !info.aus_umgebung
+          ? h('button', { class: 'btn small ghost', type: 'button',
+              onclick: () => { ctx.keys[name] = ''; ctx.form.schluessel[name] = { gesetzt: false }; ctx.neuZeichnen(); } }, 'Entfernen')
+          : null);
+    };
+    const telefon = h('section', { class: 'card set-section' },
+      h('h2', {}, 'Telefon ', h('span', { class: 'status-badge extern' }, 'extern')),
+      h('p', { class: 'muted small' },
+        'Die App ruft deine Handynummer an (Twilio, USA) und du sprichst mit dem Boss am Telefon. Das Gespräch läuft über Twilio und den Tunnel (ngrok), zusätzlich zu Mistral. Es wird immer nur die hier eingetragene Nummer angerufen. Anrufe kosten Geld: Twilio-Ausgabelimit im Konto setzen.'),
+      haken(t, 'aktiv', 'Telefon aktivieren', 'Öffnet einen eigenen Port (nur 127.0.0.1) für den Tunnel. Gilt nach Neustart des Sprachdienstes.'),
+      schluessel('twilio_sid', 'Twilio Account-SID', 'AC…'),
+      schluessel('twilio_token', 'Twilio Auth-Token', 'Token eingeben'),
+      zeile('Deine Handynummer', text(t, 'ziel_nummer', { placeholder: '+491701234567' })),
+      zeile('Absendernummer', text(t, 'absender_nummer', { placeholder: 'Twilio-Nummer, z. B. +1…' })),
+      zeile('Tunnel-Adresse', text(t, 'tunnel_url', { placeholder: 'https://name.ngrok-free.app' })),
+      h('p', { class: 'hint' }, `Tunnel starten mit: ngrok http ${t.port}  (mit fester Gratis-Domain: ngrok http --url=name.ngrok-free.app ${t.port}). Nur dieser Port wird veröffentlicht, nie die App selbst.`),
+      zeile('Maximale Dauer', zahl(t, 'max_minuten', { min: 1, max: 15 }), h('span', { class: 'hint' }, 'Minuten pro Anruf, danach legt Twilio auf')),
+      zeile('Telefon-Port', zahl(t, 'port', { min: 1024, max: 65535 })),
+    );
+    return [sprache, telefon];
   }
 
   window.sprache = { sichtbar, einstellungenAbschnitt };

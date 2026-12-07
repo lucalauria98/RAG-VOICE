@@ -84,8 +84,11 @@ async def stimme_aufloesen(api_key: str, wert: str) -> str:
 
 # ---------- Pipeline ----------
 
-def pipeline_bauen(runner_args, rag_url: str):
-    """Importe stehen hier drin, damit `--help` ohne Pipecat-Start schnell bleibt."""
+def pipeline_bauen(runner_args, rag_url: str, transport_fabrik=None, kanal: str = "browser", cfg: dict | None = None):
+    """Importe stehen hier drin, damit `--help` ohne Pipecat-Start schnell bleibt.
+
+    `transport_fabrik` (async, ohne Argumente) liefert einen anderen Transport, z. B. das Telefon; ohne sie gilt WebRTC.
+    """
     from loguru import logger
     from pipecat.audio.vad.silero import SileroVADAnalyzer
     from pipecat.frames.frames import EndFrame, ErrorFrame, OutputAudioRawFrame, TTSSpeakFrame
@@ -99,7 +102,7 @@ def pipeline_bauen(runner_args, rag_url: str):
 
     from voice.rag_bruecke import RagBruecke, antwort_holen, ereignis_melden, sitzung_beenden
 
-    cfg = sprachdienste.konfig()  # pro Verbindung neu gelesen: Änderungen gelten ab dem nächsten Gespräch
+    cfg = cfg or sprachdienste.konfig()  # pro Verbindung neu gelesen: Änderungen gelten ab dem nächsten Gespräch
     sprachdienste.pruefen(cfg)
     api_key, stimme = cfg["api_key"], cfg["stimme"]
     modell, saetze = cfg["tts_modell"], cfg["saetze"]
@@ -145,7 +148,7 @@ def pipeline_bauen(runner_args, rag_url: str):
     async def starten():
         nonlocal stimme
         stimme = await stimme_aufloesen(api_key, stimme)
-        transport = await create_transport(runner_args, {
+        transport = await transport_fabrik() if transport_fabrik else await create_transport(runner_args, {
             "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True)})
         waechter = FehlerWaechter()
         pipeline = Pipeline([
@@ -153,7 +156,7 @@ def pipeline_bauen(runner_args, rag_url: str):
             waechter,
             VADProcessor(vad_analyzer=SileroVADAnalyzer()),
             sprachdienste.stt(cfg),
-            RagBruecke(rag_url, anruf_id, cfg=cfg),
+            RagBruecke(rag_url, anruf_id, cfg=cfg, kanal=kanal),
             sprachdienste.tts(cfg, stimme),
             transport.output(),
         ])

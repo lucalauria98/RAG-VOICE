@@ -227,7 +227,9 @@ Text und Quellen kommen über **den Ereignis-Bus im RAG-Server** in den Chat, **
 #### Reihenfolge und Aufwand (Sonnet-Sitzungen)
 2b.0 (0,5 h) → 2b.1 (1 h) → 2b.2 (2–3 h, das größte Risiko) → 2b.3 (1–2 h) → 2b.4 (2 h) → 2b.5 (3–4 h) → 2b.6 (2 h) → 2b.7 (1 h). **Summe etwa 12–16 h.**
 
-### Phase 3 – Telefon (Twilio Dial-out) – Plan: Claude, 2026-12-07
+### Phase 3 – Telefon (Twilio Dial-out) – Plan: Claude, 2026-12-07 · umgesetzt 2026-12-07 (3.1–3.6); 3.0 und der echte Anruf (3.4) liegen beim Nutzer
+
+Abweichung vom Plan: Der Telefon-Port 7861 läuft im selben Prozess wie der Sprachdienst (zwei uvicorn-Server, ein Signal beendet beide) statt als eigener Prozess; der Zustand wird über `data/telefon_anruf.json` geteilt. Die Dateien heißen `voice/telefon.py`, `voice/telefon_kern.py`, `voice_telefon.py`.
 
 Ziel: Die App ruft die Handynummer des Nutzers an. Der Anrufer stellt Fragen, der RAG antwortet per Sprache, und das Gespräch erscheint live im Tab „Sprache“ (Ereignis-Bus aus 2b.4, keine neue UI-Logik für die Anzeige).
 

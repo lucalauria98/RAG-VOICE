@@ -14,5 +14,7 @@ jobs:
         run: pip install httpx==0.28.1
       - name: Syntaxprüfung
         run: python -m compileall -q *.py voice tests
+      - name: Telefonkern (Signatur, Token, Zustand; ohne Twilio)
+        run: python -m voice.test_telefon_kern
       - name: Textfunktionen der RagBruecke (ohne Server, ohne LLM)
         run: python -m voice.test_bruecke --ohne-server

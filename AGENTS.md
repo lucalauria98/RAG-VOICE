@@ -15,6 +15,7 @@ Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antworte
 - `tests/pruefstand_antworten.py` – Prüfstand mit echtem LLM (braucht Ollama): Folgefragen, Antwort-Treue, Quellennummern
 - `ui/` – Oberfläche ohne Framework (`index.html`, `style.css`, `app.js`, `sprache.js` für den Tab „Sprache“)
 - `voice_steuerung.py` – APIRouter `/api/voice/*`: Start/Stopp des Sprachdienstes, Stimmen, Hörprobe, WebRTC-Proxy, Ereignis-Bus (SSE)
+- `voice_telefon.py` – APIRouter: Anruf auslösen/beenden (`/api/voice/anruf`, `/auflegen`, `/telefon`)
 - `voice/` – Sprachdienst als eigener Prozess (`dienst.py`, Pipecat-Pipeline, `rag_bruecke.py`, `sprachdienste.py`), Details in `voice/README.md`, Plan in `docs/voice_plan.md`
 - `docs/boss.md` – Wissensbasis, `docs/boss_varianten.json` – Varianten-Cache
 - `data/` – Laufzeitdaten, nicht im Git (Chroma, Index, Einstellungen mit API-Keys, Uploads, Reranker-Modelle)
@@ -39,6 +40,8 @@ Frag den Boss – RAG für Firmenwissen. Mitarbeiter fragen, das System antworte
 - 2026-12-06: Zitierte Quellen werden vor der Ausgabe fortlaufend ab [1] nummeriert (`renumber`)
 - 2026-12-07: Sprachdienst ist ein eigener Prozess (127.0.0.1:7860), die UI spricht nur mit Port 8000 (Proxy, kein CORS). Text und Quellen laufen über einen Ereignis-Bus im RAG-Server (SSE), nicht über einen WebRTC-Datenkanal. Einstellungen im Abschnitt `stimme`, Mistral-Key über `einstellungen.api_key("mistral")`, `voice/.env` nur Fallback
 - 2026-12-07: Schreibende `/api/voice/*`-Endpunkte prüfen Origin und Host; Dienst→Server braucht `X-Voice-Token`. STATUS.md liegt lokal (nicht im Git)
+
+- 2026-12-07: Telefon (Twilio-Dial-out) läuft über einen eigenen Port 7861 im Prozess des Sprachdienstes; nur er geht durch den Tunnel (ngrok), `/offer` und der RAG-Server nie. Angerufen wird nur die Nummer aus den Einstellungen; Webhook mit Twilio-Signatur, Media-Stream mit Einmal-Token, Anrufzustand in `data/telefon_anruf.json`, kein Twilio-SDK (`httpx`). Schlüssel `twilio_sid`/`twilio_token` über `einstellungen.EXTRA_SCHLUESSEL`, nicht in `ANBIETER`
 
 # Arbeitsregeln für Agenten (jedes Tool)
 1. Zu Sessionbeginn AGENTS.md und STATUS.md lesen, danach in einem Satz bestätigen, wo du einsetzt.

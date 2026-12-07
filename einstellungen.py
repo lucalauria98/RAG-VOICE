@@ -8,6 +8,7 @@ gesetzt sein (z. B. VENICE_API_KEY).
 import copy
 import json
 import os
+import re
 from urllib.parse import urlparse
 
 from config import SETTINGS_PATH
@@ -23,6 +24,9 @@ ANBIETER = {
     "groq": {"name": "Groq", "url": "https://api.groq.com/openai/v1", "art": "openai", "env": "GROQ_API_KEY"},
     "eigene": {"name": "Eigener Server (OpenAI-kompatibel)", "url": "", "art": "openai", "env": "CUSTOM_API_KEY"},
 }
+
+# Weitere Schlüssel (kein Sprachmodell-Anbieter, daher nicht in ANBIETER): Name → Umgebungsvariable
+EXTRA_SCHLUESSEL = {"twilio_sid": "TWILIO_ACCOUNT_SID", "twilio_token": "TWILIO_AUTH_TOKEN"}
 
 RERANKER = {
     "aus": "Aus (nur Vektor- bzw. Hybridsuche)",
@@ -78,6 +82,14 @@ DEFAULTS = {
         "klonen": False,  # vorbereitet, ohne Funktion
         "dienst": {"port": 7860, "autostart": True},
     },
+    "telefon": {  # Phase 3: Twilio-Dial-out an genau eine Nummer; Schlüssel unter EXTRA_SCHLUESSEL
+        "aktiv": False,  # ohne Haken kein Anruf-Knopf und kein Telefon-Port
+        "ziel_nummer": "",  # E.164, z. B. +491701234567
+        "absender_nummer": "",  # Twilio-Nummer oder verifizierte Caller-ID
+        "tunnel_url": "",  # https://… (öffentliche Adresse für den Telefon-Port)
+        "max_minuten": 5,  # harte Obergrenze pro Anruf (Twilio TimeLimit)
+        "port": 7861,
+    },
     "persona": (
         'Du bist "Frag den Boss" und antwortest im Namen des Chefs auf Fragen von Mitarbeitern. '
         "Antworte kurz, auf Deutsch, in der Du-Form."
@@ -125,6 +137,40 @@ def _stimme_begrenzen(st: dict | None) -> None:
                 saetze[key] = d["saetze"].get(key, "")
 
 
+NUMMER = re.compile(r"\+[1-9]\d{6,14}")
+
+
+def _telefon_begrenzen(t: dict | None) -> None:
+    """Nummern nur als E.164, Tunnel nur als https-Adresse, Dauer und Port in sinnvollen Grenzen."""
+    if not isinstance(t, dict):
+        return
+    d = DEFAULTS["telefon"]
+    for key in ("ziel_nummer", "absender_nummer"):
+        if key in t:
+            wert = re.sub(r"[ \-()/]", "", str(t[key] or ""))
+            if wert and not NUMMER.fullmatch(wert):
+                raise ValueError(f"{key}: Nummer im Format +491701234567 angeben.")
+            t[key] = wert
+    if "tunnel_url" in t:
+        url = str(t["tunnel_url"] or "").strip().rstrip("/")
+        teile = urlparse(url)
+        if url and (teile.scheme != "https" or not teile.hostname or teile.path or teile.query):
+            raise ValueError("tunnel_url: nur die https-Adresse ohne Pfad angeben, z. B. https://name.ngrok-free.app")
+        t["tunnel_url"] = url
+    if "max_minuten" in t:
+        try:
+            t["max_minuten"] = min(15, max(1, int(t["max_minuten"])))
+        except (TypeError, ValueError):
+            t["max_minuten"] = d["max_minuten"]
+    if "port" in t:
+        try:
+            port = int(t["port"])
+            frei = 1024 <= port <= 65535 and port not in (8000, int(DEFAULTS["stimme"]["dienst"]["port"]))
+            t["port"] = port if frei else d["port"]
+        except (TypeError, ValueError):
+            t["port"] = d["port"]
+
+
 def save(patch: dict) -> dict:
     """Änderungen übernehmen. Ein API-Key "" löscht ihn, ein fehlender bleibt, wie er ist."""
     stored = json.loads(SETTINGS_PATH.read_text(encoding="utf-8")) if SETTINGS_PATH.exists() else {}
@@ -139,6 +185,7 @@ def save(patch: dict) -> dict:
         else:
             stored["schluessel"].pop(provider, None)
     _stimme_begrenzen(stored.get("stimme"))
+    _telefon_begrenzen(stored.get("telefon"))
     SETTINGS_PATH.parent.mkdir(exist_ok=True)
     SETTINGS_PATH.write_text(json.dumps(stored, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     SETTINGS_PATH.chmod(0o600)
@@ -147,7 +194,7 @@ def save(patch: dict) -> dict:
 
 def api_key(provider: str, settings: dict | None = None) -> str:
     settings = settings or load()
-    env = ANBIETER.get(provider, {}).get("env")
+    env = ANBIETER.get(provider, {}).get("env") or EXTRA_SCHLUESSEL.get(provider)
     return settings["schluessel"].get(provider) or (os.environ.get(env, "") if env else "")
 
 
@@ -175,6 +222,6 @@ def public(settings: dict | None = None) -> dict:
     settings = copy.deepcopy(settings or load())
     settings["schluessel"] = {
         p: {"gesetzt": bool(k := api_key(p, settings)), "ende": k[-4:] if len(k) > 8 else "", "aus_umgebung": not settings["schluessel"].get(p) and bool(k)}
-        for p in ANBIETER
+        for p in [*ANBIETER, *EXTRA_SCHLUESSEL]
     }
     return settings

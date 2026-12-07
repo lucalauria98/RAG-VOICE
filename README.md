@@ -66,14 +66,15 @@ Auf dem Mac reicht danach ein Doppelklick auf `Frag den Boss.command`.
 ### Sprache
 Im Tab „Sprache“ sprichst du mit dem Boss. Der Sprachdienst startet mit der App (Einstellung `stimme.dienst.autostart`)
 oder per Knopf im Tab. Dafür braucht es einen Mistral-API-Key (Einstellungen oder `MISTRAL_API_KEY`) und eine gewählte Stimme.
-Details, Architektur und Sicherheit: [voice/README.md](voice/README.md).
+Telefon: Die App kann dich auf dem Handy anrufen (Einstellungen → Telefon; braucht ein Twilio-Konto und einen ngrok-Tunnel).
+Details, Einrichtung, Architektur und Sicherheit: [voice/README.md](voice/README.md).
 
 ## Datenschutz
 
 - Standardmäßig verlässt nichts den Rechner.
 - Externe Anbieter sind in der Oberfläche als „extern“ markiert.
-- Der Voice Agent nutzt Mistral (EU), nimmt nichts auf und sagt zu Beginn, dass eine KI spricht.
+- Der Voice Agent nutzt Mistral (EU); am Telefon läuft das Audio zusätzlich über Twilio (USA), nimmt nichts auf und sagt zu Beginn, dass eine KI spricht.
 
 ## Stand
 
-✅ Chat-RAG · ✅ Voice im Browser · ✅ alles in einer App (Tab „Sprache“) · ⏳ Telefon (geplant)
+✅ Chat-RAG · ✅ Voice im Browser · ✅ alles in einer App (Tab „Sprache“) · ✅ Telefon (Twilio, Handy anrufen lassen)

@@ -143,14 +143,14 @@ def _stimme_konfig() -> dict:
 
 
 async def sprechtexte(client: httpx.AsyncClient, rag_url: str, sitzung: str, text: str,
-                      timeout: float = TIMEOUT_S, fehlersatz: str = FEHLERSATZ) -> list[str]:
+                      timeout: float = TIMEOUT_S, fehlersatz: str = FEHLERSATZ, kanal: str = "browser") -> list[str]:
     """Frage → Liste sprechbarer Sätze. Bei Fehler/Timeout der Fehlersatz.
 
     Bei `wartet_auf_ja_nein` ist die Rückfrage Teil der Antwort und wird mitgelesen.
     Die Ja/Nein-Antwort des Anrufers geht als normaler Text in dieselbe Sitzung.
     """
     try:
-        a = await antwort_holen(client, rag_url, sitzung, text, timeout)
+        a = await antwort_holen(client, rag_url, sitzung, text, timeout, kanal=kanal)
     except BrueckenFehler:
         return [fehlersatz]
     return sprechsaetze(a.text) or [fehlersatz]
@@ -200,8 +200,9 @@ if FrameProcessor is not None:
         spricht der Nutzer, während der Agent redet oder nachschlägt, wird beides abgebrochen.
         """
 
-        def __init__(self, rag_url: str, sitzung: str, timeout: float | None = None, cfg: dict | None = None, **kwargs):
+        def __init__(self, rag_url: str, sitzung: str, timeout: float | None = None, cfg: dict | None = None, kanal: str = "browser", **kwargs):
             super().__init__(**kwargs)
+            self._kanal = kanal
             cfg = cfg or _stimme_konfig()
             self._rag_url = rag_url
             self._sitzung = sitzung
@@ -288,7 +289,7 @@ if FrameProcessor is not None:
 
         async def _beantworten(self, text: str):
             logger.info(f"Frage: {text}")
-            anfrage = asyncio.ensure_future(sprechtexte(self._client, self._rag_url, self._sitzung, text, self._timeout, self._fehlersatz))
+            anfrage = asyncio.ensure_future(sprechtexte(self._client, self._rag_url, self._sitzung, text, self._timeout, self._fehlersatz, self._kanal))
             fertig, _ = await asyncio.wait({anfrage}, timeout=self._fuellsatz_nach_s)
             self._mit_fuellsatz = not fertig
             if not fertig:

@@ -22,6 +22,14 @@ import einstellungen  # noqa: E402
 load_dotenv(os.path.join(HIER, ".env"))  # Fallback: Key/Stimme aus voice/.env, falls nicht in den Einstellungen
 
 
+def telefon_konfig() -> dict:
+    """Abschnitt „telefon“ (ohne Schlüssel). Bei Fehlern: Telefon aus."""
+    try:
+        return dict(einstellungen.load()["telefon"])
+    except Exception:
+        return {"aktiv": False, "port": 7861}
+
+
 def konfig() -> dict:
     """Aktueller Abschnitt "stimme" plus aufgelöster Key. Fällt bei Fehlern auf die Defaults zurück."""
     try:

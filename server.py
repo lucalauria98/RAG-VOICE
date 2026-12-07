@@ -28,12 +28,14 @@ from config import DOC_PATH, ROOT
 from dokumente import ENDUNGEN
 from graph import Session
 from voice_steuerung import router as voice_router
+from voice_telefon import router as telefon_router
 
 UI_DIR = ROOT / "ui"
 
 app = FastAPI(title="Frag den Boss")
 app.mount("/ui", StaticFiles(directory=UI_DIR), name="ui")
 app.include_router(voice_router)
+app.include_router(telefon_router)
 
 ingest_lock = threading.Lock()  # Einlesen ändert die Collection – nie zweimal gleichzeitig
 
@@ -159,7 +161,10 @@ def settings_get() -> dict:
 @app.put("/api/einstellungen")
 def settings_put(patch: dict) -> dict:
     before = einstellungen.load()
-    after = einstellungen.save(patch)
+    try:
+        after = einstellungen.save(patch)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
     changed_embedding = anbieter.embedder(before).id != anbieter.embedder(after).id
     changed_chunks = before["dokumente"] != after["dokumente"]
     return {"werte": einstellungen.public(after), "neu_einlesen": changed_embedding or changed_chunks}

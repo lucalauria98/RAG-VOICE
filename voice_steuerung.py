@@ -329,7 +329,7 @@ class EreignisIn(BaseModel):
     typ: str
 
 
-EREIGNIS_TYPEN = {"gesprochen", "barge_in", "verbunden", "getrennt"}
+EREIGNIS_TYPEN = {"gesprochen", "barge_in", "verbunden", "getrennt", "anruf"}
 
 
 @router.post("/ereignis", dependencies=[Depends(token_pruefen)])

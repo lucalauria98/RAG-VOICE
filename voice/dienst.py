@@ -78,15 +78,45 @@ def app_bauen(rag_url: str, port: int):
     return app
 
 
-def main() -> None:
+async def _beide_servern(app, port: int, telefon_app, telefon_port: int | None) -> None:
+    """Hauptport immer, Telefon-Port nur wenn aktiviert. Ein Signal beendet beide."""
+    import contextlib
+
     import uvicorn
+
+    haupt = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port, log_level="info"))
+    if telefon_app is None:
+        await haupt.serve()
+        return
+
+    class OhneSignale(uvicorn.Server):  # Signale behandelt nur der Hauptserver
+        @contextlib.contextmanager
+        def capture_signals(self):
+            yield
+
+    tel = OhneSignale(uvicorn.Config(telefon_app, host=HOST, port=telefon_port, log_level="info"))
+    tel_task = asyncio.create_task(tel.serve())
+    try:
+        await haupt.serve()
+    finally:
+        tel.should_exit = True
+        await tel_task
+
+
+def main() -> None:
     p = argparse.ArgumentParser(prog="python -m voice.dienst",
                                 description="Voice-Dienst für „Frag den Boss“ (nur 127.0.0.1). "
                                             "Der RAG-Server (RAG_URL) muss laufen.")
     p.add_argument("--port", type=int, default=int(sprachdienste.konfig()["dienst"]["port"]))
     a = p.parse_args()
-    app = app_bauen(os.getenv("RAG_URL", STANDARD_RAG_URL), a.port)
-    uvicorn.run(app, host=HOST, port=a.port, log_level="info")
+    rag_url = os.getenv("RAG_URL", STANDARD_RAG_URL)
+    app = app_bauen(rag_url, a.port)
+    telefon = sprachdienste.telefon_konfig()
+    telefon_app = telefon_port = None
+    if telefon["aktiv"]:  # eigener Port, nur er geht durch den Tunnel
+        from voice.telefon import app_bauen as telefon_bauen
+        telefon_app, telefon_port = telefon_bauen(rag_url), int(telefon["port"])
+    asyncio.run(_beide_servern(app, a.port, telefon_app, telefon_port))
 
 
 if __name__ == "__main__":
