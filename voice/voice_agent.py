@@ -165,8 +165,13 @@ def pipeline_bauen(runner_args, rag_url: str):
             async with httpx.AsyncClient() as c:
                 await ereignis_melden(c, rag_url, anruf_id, typ)
 
+        gemeldet = {"verbunden": False}
+
         @transport.event_handler("on_client_connected")
         async def _verbunden(_transport, _client):
+            if gemeldet["verbunden"]:  # der Transport meldet die Verbindung mehrfach (Audio-/Datenkanal): nur einmal begrüßen
+                return
+            gemeldet["verbunden"] = True
             await melden("verbunden")
             await task.queue_frames([TTSSpeakFrame(saetze["begruessung"])])
 

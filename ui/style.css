@@ -489,3 +489,22 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .nowrap { white-space: nowrap; }
 .browser footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .browser footer .row-gap { flex-wrap: nowrap; flex-shrink: 0; }
+
+/* ---------- Sprache ---------- */
+
+.voice-col { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.voice-panel { padding: 16px 18px; display: grid; gap: 10px; }
+.voice-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.voice-main { min-width: 140px; }
+.voice-main.live { background: var(--critical); border-color: var(--critical); color: #fff; }
+.voice-meter { flex: 1; min-width: 120px; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.voice-meter div { height: 100%; width: 0; background: var(--good); transition: width 0.08s linear; }
+.nav-dot.live { background: var(--critical); }
+.voice-messages { padding: 0; overflow: visible; }
+.voice-item { display: flex; flex-direction: column; gap: 4px; }
+.voice-item .msg.du { align-self: flex-end; }
+.voice-item .msg.boss { cursor: default; }
+.voice-note { font-size: 12px; color: var(--ink-2); max-width: 82%; }
+.voice-note summary { cursor: pointer; }
+.voice-note.barge { color: var(--warning); }
+.voice-system { align-self: center; font-size: 12px; color: var(--ink-3); }

@@ -384,7 +384,8 @@ function answerText(m) {
 
 function toggleSource(m, n) {
   m.openSource = m.openSource === n ? null : n;
-  renderMessages({ scroll: false });
+  if (m.rerender) m.rerender(); // Nachrichten aus dem Tab „Sprache“ zeichnen sich selbst neu
+  else renderMessages({ scroll: false });
 }
 
 function sourceWhere(q) {
@@ -396,7 +397,7 @@ function renderMessage(m) {
   if (m.rolle === 'du') return h('div', { class: 'msg du' }, m.text);
   const selected = infoOn() && state.selected === m ? ' selected' : '';
   const select = () => {
-    if (!infoOn() || state.selected === m) return;
+    if (m.rerender || !infoOn() || state.selected === m) return;
     state.selected = m;
     renderMessages({ scroll: false });
     renderInspector();
@@ -1508,6 +1509,7 @@ function route() {
     loadMap();
   }
   if (view === 'offen') loadOpen();
+  window.sprache?.sichtbar(view === 'sprache');
   if (view === 'einstellungen') loadSettings();
   if (view === 'chat') {
     renderMessages({ scroll: false });
@@ -1580,5 +1582,8 @@ function init() {
     route();
   });
 }
+
+// Brücke für ui/sprache.js: Nachrichten sehen dort genauso aus wie im Chat
+window.fdb = { renderMessage, h, fill, $, api, spinner, secs };
 
 init();

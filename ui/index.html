@@ -17,6 +17,7 @@
     <a href="#wissen" data-view="wissen">Wissen <span class="nav-dot" id="nav-wissen" hidden title="Änderungen nicht eingelesen"></span></a>
     <a href="#karte" data-view="karte">Vektorkarte</a>
     <a href="#offen" data-view="offen">Offene Fragen <span class="nav-badge" id="nav-offen" hidden></span></a>
+    <a href="#sprache" data-view="sprache">Sprache <span class="nav-dot live" id="nav-sprache" hidden title="Gespräch läuft"></span></a>
     <a href="#einstellungen" data-view="einstellungen">Einstellungen</a>
     <div class="sidebar-status" id="status">Verbinde …</div>
   </nav>
@@ -139,6 +140,28 @@
       <div id="open-list"></div>
     </section>
 
+    <!-- Sprache -->
+    <section class="view view-page" id="view-sprache" hidden>
+      <div class="voice-col">
+        <header class="view-head">
+          <div>
+            <h1>Sprache</h1>
+            <p>Sprich mit dem Boss. Die Antwort kommt aus derselben Wissensbasis wie im Chat und wird vorgelesen. Mit Kopfhörern klappt das Unterbrechen am besten.</p>
+          </div>
+          <div class="head-actions"><span class="pill" id="voice-pill"></span></div>
+        </header>
+        <div class="card voice-panel">
+          <div class="voice-controls">
+            <button class="btn primary voice-main" id="voice-main" type="button">Verbinden</button>
+            <button class="btn" id="voice-start" type="button" hidden>Sprachdienst starten</button>
+            <div class="voice-meter" id="voice-meter" title="Mikrofonpegel"><div id="voice-level"></div></div>
+          </div>
+          <p class="muted small" id="voice-hint"></p>
+        </div>
+        <div class="messages voice-messages" id="voice-messages"></div>
+      </div>
+    </section>
+
     <!-- Einstellungen -->
     <section class="view view-page" id="view-einstellungen" hidden>
       <header class="view-head">
@@ -173,5 +196,6 @@
 <div class="toast" id="toast" hidden></div>
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 <script src="/ui/app.js"></script>
+<script src="/ui/sprache.js"></script>
 </body>
 </html>
