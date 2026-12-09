@@ -1,4 +1,4 @@
-# RAGVOICE – Firmenwissen zum Fragen und Anrufen
+# RAGVOICE – Firmenwissen zum Fragen und Anrufen (In Bearbeitung)
 
 **RAGVOICE** beantwortet Fragen von Mitarbeitern aus dem Wissen der Firma, per **Text oder Sprache**. Jede Antwort nennt ihre Quelle. Was das System nicht weiß, erfindet es nicht, sondern notiert es für den Chef.
 
