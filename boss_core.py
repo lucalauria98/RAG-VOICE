@@ -43,13 +43,13 @@ Frage). Übertrage sie weder auf einen anderen Fall (Quelle Montag, Frage Freita
 def llm_list(prompt: str, key: str) -> list[str]:
     """LLM-Aufruf, der per JSON-Schema garantiert eine Liste von Texten liefert."""
     schema = {"type": "object", "properties": {key: {"type": "array", "items": {"type": "string"}}}, "required": [key]}
-    return [s.strip() for s in anbieter.llm().json(prompt, schema)[key] if isinstance(s, str) and s.strip()]
+    return [s.strip() for s in anbieter.llm(rolle="hilfe").json(prompt, schema)[key] if isinstance(s, str) and s.strip()]
 
 
 def llm_text(prompt: str, key: str) -> str:
     """LLM-Aufruf, der per JSON-Schema garantiert genau einen Text liefert."""
     schema = {"type": "object", "properties": {key: {"type": "string"}}, "required": [key]}
-    return str(anbieter.llm().json(prompt, schema)[key]).strip()
+    return str(anbieter.llm(rolle="hilfe").json(prompt, schema)[key]).strip()
 
 
 # Nachrichten, die so anfangen, sind sicher Folgefragen ("Und am Freitag?", "Was ist mit Azubis?"). Kleine Modelle

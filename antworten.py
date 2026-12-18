@@ -18,7 +18,7 @@ def cos_dist(a: list[float], b: list[float]) -> float:
 
 def group(entries: list[dict]) -> list[list[dict]]:
     """Ähnliche Fragen zusammenfassen, damit der Chef jede nur einmal beantwortet."""
-    vectors = anbieter.embedder().embed([e["frage"] for e in entries])
+    vectors = anbieter.embedder().embed([e["frage"] for e in entries], art="frage")
     groups: list[tuple[list[float], list[dict]]] = []  # (Vektor der ersten Frage, alle Einträge)
     for entry, vector in zip(entries, vectors):
         for first, members in groups:

@@ -259,12 +259,19 @@ def main(log: Log = print) -> dict:
     rows = [(u, j, kind, text) for u in added for j, (kind, text) in enumerate(u["vektoren"])]
     if rows:
         log(f"Berechne {len(rows)} Embeddings mit {embedder.label} …")
-    vectors: list[list[float]] = []
-    step = 64
-    for start in range(0, len(rows), step):
-        vectors += embedder.embed([r[3] for r in rows[start : start + step]])
-        if len(rows) > step:
-            log(f"  {min(start + step, len(rows))}/{len(rows)}")
+    # Varianten sind Fragen und werden wie Suchanfragen eingebettet (Frage-Präfix), alles andere als Dokument.
+    # Ohne Präfixe und Parameter ist das dasselbe wie früher.
+    vectors: list[list[float] | None] = [None] * len(rows)
+    step, done = 64, 0
+    for art in ("dokument", "frage"):
+        idx = [i for i, r in enumerate(rows) if ("frage" if r[2] == "variante" else "dokument") == art]
+        for start in range(0, len(idx), step):
+            part = idx[start : start + step]
+            for i, vector in zip(part, embedder.embed([rows[i][3] for i in part], art=art)):
+                vectors[i] = vector
+            done += len(part)
+            if len(rows) > step:
+                log(f"  {done}/{len(rows)}")
     for start in range(0, len(rows), ADD_BATCH):
         batch = rows[start : start + ADD_BATCH]
         collection.add(

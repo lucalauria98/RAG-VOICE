@@ -21,6 +21,8 @@ from pydantic import BaseModel
 import anbieter
 import einstellungen
 import ingest
+import modelle_api
+import reranker
 import suche
 from antworten import append_entry, group, nearest, resolve, suggest_question
 from boss_core import load_open_questions
@@ -36,6 +38,7 @@ app = FastAPI(title="Frag den Boss")
 app.mount("/ui", StaticFiles(directory=UI_DIR), name="ui")
 app.include_router(voice_router)
 app.include_router(telefon_router)
+app.include_router(modelle_api.router)
 
 ingest_lock = threading.Lock()  # Einlesen ändert die Collection – nie zweimal gleichzeitig
 
@@ -119,13 +122,16 @@ def status() -> dict:
     info = suche.index_info()
     col = suche.collection()
     state = ingest.pending()
-    rerank_ready = s["reranker"] != "lokal" or suche.reranker_ready(s["reranker_modell"])
+    helper = einstellungen.llm_section(settings, "hilfe")
     return {
         "llm": {"label": f"{llm['modell']}", "anbieter": einstellungen.ANBIETER[llm["anbieter"]]["name"],
                 "lokal": einstellungen.is_local(llm), "erreichbar": _reachable(llm)},
+        "llm_hilfe": None if helper is llm else {
+            "label": helper["modell"], "anbieter": einstellungen.ANBIETER[helper["anbieter"]]["name"],
+            "lokal": einstellungen.is_local(helper), "erreichbar": _reachable(helper)},
         "embedding": {"label": emb["modell"], "anbieter": einstellungen.ANBIETER[emb["anbieter"]]["name"],
                       "lokal": einstellungen.is_local(emb), "erreichbar": _reachable(emb)},
-        "reranker": {"art": s["reranker"], "modell": s["reranker_modell"], "bereit": rerank_ready},
+        "reranker": reranker.beschreibung(settings),
         "hybrid": s["hybrid"],
         "index": {
             "eingelesen": col is not None and col.count() > 0,
@@ -137,6 +143,7 @@ def status() -> dict:
         "offene_fragen": len(load_open_questions()),
         "modus": einstellungen.relevance_mode(settings),
         "schwellen": einstellungen.thresholds(settings),
+        "schwellen_eigen": einstellungen.thresholds_own(settings),
         "top_k": s["top_k"],
         "info_ansicht": settings["ansicht"]["info"],
     }
@@ -151,9 +158,10 @@ def settings_get() -> dict:
         "werte": einstellungen.public(),
         "anbieter": einstellungen.ANBIETER,
         "reranker": einstellungen.RERANKER,
-        "reranker_modelle": [
-            {"id": m, "name": name, "bereit": suche.reranker_ready(m)} for m, name in einstellungen.RERANKER_MODELLE.items()
-        ],
+        "reranker_modelle": modelle_api.reranker_modelle(),
+        "embedding_lokal": modelle_api.modelle_lokal.liste("embedding"),
+        "rerank_formate": einstellungen.RERANK_FORMATE,
+        "embedding_hinweise": einstellungen.EMBEDDING_HINWEISE,
         "standard": einstellungen.DEFAULTS,
     }
 
@@ -202,22 +210,6 @@ def models(body: TestIn) -> dict:
         return {"modelle": anbieter.list_models(settings[body.bereich], kind, settings)}
     except Exception as exc:
         raise HTTPException(400, f"Modelle konnten nicht geladen werden: {type(exc).__name__}: {exc}"[:400])
-
-
-class RerankerIn(BaseModel):
-    modell: str
-
-
-@app.post("/api/reranker/laden")
-def reranker_load(body: RerankerIn) -> StreamingResponse:
-    def work(emit):
-        if not suche.reranker_ready(body.modell):
-            emit({"schritt": "log", "text": f"Lade {body.modell} herunter – das passiert nur einmal …"})
-        suche._cross_encoder(body.modell)
-        emit({"schritt": "log", "text": "Modell ist bereit."})
-        return {"bereit": True}
-
-    return stream(work)
 
 
 # ---------- Chat ----------
@@ -522,7 +514,7 @@ def vector_map(body: MapIn) -> dict:
     queries = []
     texts = [q.strip() for q in body.fragen if q.strip()]
     if texts:
-        embedded = np.array(anbieter.embedder(settings).embed(texts), dtype=float)
+        embedded = np.array(anbieter.embedder(settings).embed(texts, art="frage"), dtype=float)
         embedded /= np.linalg.norm(embedded, axis=1, keepdims=True)
         for text, vector in zip(texts, embedded):
             d = np.clip(1 - vectors @ vector, 0, None)

@@ -26,6 +26,7 @@ from langgraph.types import Command
 
 import anbieter
 import einstellungen
+import reranker
 import suche
 from boss_core import (
     NO, NOT_FOUND, NOTED, YES, answer_stream, cited, clean_answer, condense, note_open_question, renumber, rewrite,
@@ -148,14 +149,17 @@ def ranken(state: Zustand) -> dict:
     mode = settings["suche"]["reranker"]
     hits = state["kandidaten"]
     if mode != "aus":
-        label = {"lokal": "Cross-Encoder", "llm": anbieter.llm(settings).label}[mode]
+        info = reranker.beschreibung(settings)
+        label = {"lokal": "Cross-Encoder", "api": f"Rerank-API ({info['anbieter']})"}.get(mode) or anbieter.llm(settings, rolle="hilfe").label
         status("ranken", f"Reranking mit {label} …")
     ranked = suche.rerank([state["frage"], *(state.get("umformulierungen") or [])], hits, settings)
     if mode != "aus":
         schritt(
             "ranking",
             art=mode,
-            modell=settings["suche"]["reranker_modell"] if mode == "lokal" else anbieter.llm(settings).label,
+            modell=anbieter.llm(settings, rolle="hilfe").label if mode == "llm" else info["modell"],
+            anbieter=info["anbieter"],
+            lokal=info["lokal"],
             kandidaten=[_slim(h) for h in ranked],
         )
     return {"rangliste": ranked}

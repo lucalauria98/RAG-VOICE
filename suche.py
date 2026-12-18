@@ -4,7 +4,8 @@
    zählt der nächste ihrer Vektoren – bei FAQ-Einträgen also Original oder eine der Varianten.
 2. Stichwortsuche (BM25): findet, was Embeddings gern übersehen – Namen, Nummern, Fachbegriffe.
 3. Reciprocal Rank Fusion: beide Ranglisten zu einer zusammenführen (wie in Elasticsearch, OpenSearch, Weaviate).
-4. Optional Reranking: ein Cross-Encoder oder das Sprachmodell liest Frage und Text zusammen und bewertet neu.
+4. Optional Reranking: ein Cross-Encoder (lokal oder per Rerank-API, siehe reranker.py) oder ein Sprachmodell liest
+   Frage und Text zusammen und bewertet neu.
 
 Ergebnis ist pro Kandidat eine "relevanz" von 0 bis 1 (höher = passender), an der graph.py entscheidet,
 ob geantwortet, nachgefragt oder notiert wird.
@@ -20,7 +21,8 @@ import numpy as np
 
 import anbieter
 import einstellungen
-from config import COLLECTION, DB_PATH, INDEX_PATH, MODELS_PATH
+import reranker
+from config import COLLECTION, DB_PATH, INDEX_PATH
 
 RRF_K = 60  # Standardwert aus dem RRF-Paper (Cormack et al. 2009)
 
@@ -153,7 +155,7 @@ def search(queries: list[str], settings: dict | None = None) -> list[dict]:
     col = check_ready(settings)
     info = corpus(col)
     units = info["units"]
-    query_vectors = anbieter.embedder(settings).embed(queries)
+    query_vectors = anbieter.embedder(settings).embed(queries, art="frage")
 
     # Vektorsuche: genug Vektoren holen, damit auch nach dem Zusammenfassen pro Einheit genug übrig bleiben.
     n = min(col.count(), max(60, s["kandidaten"] * 10))
@@ -222,34 +224,6 @@ def search(queries: list[str], settings: dict | None = None) -> list[dict]:
 
 # ---------- Reranking ----------
 
-_cross_encoders: dict = {}
-
-# Logit → Relevanz 0…1: sigmoid((logit − mitte) / breite). Für die bge-Reranker an Testfragen kalibriert:
-# passende Abschnitte liegen über −3, indirekt passende um −6, unpassende unter −9 – die normale Sigmoid-Kurve
-# würde alles unter −5 auf 0 drücken. Andere Modelle: normale Sigmoid-Kurve.
-CALIBRATION = {"BAAI/bge-reranker-v2-m3": (-5.0, 2.0), "BAAI/bge-reranker-v2-m3-int8": (-5.0, 2.0)}
-
-
-def reranker_ready(model: str) -> bool:
-    """Ist das Modell schon heruntergeladen? (ohne es zu laden)"""
-    from fastembed.rerank.cross_encoder import TextCrossEncoder
-
-    spec = next((m for m in TextCrossEncoder.list_supported_models() if m["model"] == model), None)
-    if spec is None or not spec.get("sources", {}).get("hf"):
-        return False
-    folder = MODELS_PATH / f"models--{spec['sources']['hf'].replace('/', '--')}"
-    return any(folder.glob(f"snapshots/*/{spec['model_file']}"))
-
-
-def _cross_encoder(model: str):
-    if model not in _cross_encoders:
-        from fastembed.rerank.cross_encoder import TextCrossEncoder  # erst laden, wenn er gebraucht wird
-
-        MODELS_PATH.mkdir(parents=True, exist_ok=True)
-        _cross_encoders[model] = TextCrossEncoder(model_name=model, cache_dir=str(MODELS_PATH))
-    return _cross_encoders[model]
-
-
 def rerank_text(hit: dict) -> str:
     return hit["text"] if hit["art"] == "faq" else f"{hit['titel']}\n{hit['text']}"
 
@@ -257,8 +231,8 @@ def rerank_text(hit: dict) -> str:
 def rerank(questions: str | list[str], hits: list[dict], settings: dict | None = None) -> list[dict]:
     """Kandidaten neu bewerten. Ohne Reranker bleibt die Reihenfolge, Relevanz = Ähnlichkeit.
 
-    Mehrere Fassungen der Frage (nach dem Umformulieren): Der Cross-Encoder bewertet jeden Kandidaten mit jeder
-    Fassung, es zählt die beste. Das Sprachmodell bekommt die Fassungen als Hinweis dazu.
+    Mehrere Fassungen der Frage (nach dem Umformulieren): Der Cross-Encoder (lokal oder per API) bewertet jeden
+    Kandidaten mit jeder Fassung, es zählt die beste. Das Sprachmodell bekommt die Fassungen als Hinweis dazu.
     """
     settings = settings or einstellungen.load()
     questions = [questions] if isinstance(questions, str) else list(questions)
@@ -268,18 +242,21 @@ def rerank(questions: str | list[str], hits: list[dict], settings: dict | None =
         h["vorher"] = i
     if mode == "aus" or not hits:
         return hits
-    if mode == "lokal":
-        model = _cross_encoder(settings["suche"]["reranker_modell"])
+    if mode in ("lokal", "api"):
         texts = [rerank_text(h) for h in hits]
         best = [(-math.inf, "")] * len(hits)
+        raw: list[float] = []
         for q in questions:
-            for i, score in enumerate(model.rerank(q, texts)):
+            scores = reranker.bewerten(settings, q, texts)
+            raw += scores
+            for i, score in enumerate(scores):
                 if score > best[i][0]:
-                    best[i] = (float(score), q)
-        center, width = CALIBRATION.get(settings["suche"]["reranker_modell"], (0.0, 1.0))
-        for h, (score, q) in zip(hits, best):
-            h["logit"] = round(score, 2)
-            h["rerank"] = round(1 / (1 + math.exp(-(score - center) / width)), 4)
+                    best[i] = (score, q)
+        relevance, converted = reranker.relevanzen(settings, [b[0] for b in best], raw)
+        for h, (score, q), r in zip(hits, best, relevance):
+            if converted:
+                h["logit"] = round(score, 2)
+            h["rerank"] = r
             if len(questions) > 1:
                 h["rerank_frage"] = q
     else:
@@ -291,7 +268,7 @@ def rerank(questions: str | list[str], hits: list[dict], settings: dict | None =
                 "required": ["nr", "punkte"]}}},
             "required": ["bewertungen"],
         }
-        result = anbieter.llm(settings).json(
+        result = anbieter.llm(settings, rolle="hilfe").json(
             f"Frage eines Mitarbeiters: {question}\n"
             + (f"Gemeint sein könnte auch: {' / '.join(questions[1:])}\n" if len(questions) > 1 else "")
             + f"\nQuellen:\n\n{listing}\n\n"
